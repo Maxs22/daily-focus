@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../../core/services/storage_service.dart';
+import '../../../main.dart' show MainNavigationScreen;
 
 class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({super.key});
@@ -14,24 +15,24 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   int _currentPage = 0;
   final StorageService _storage = StorageService();
 
-  final List<OnboardingPage> _pages = [
+  List<OnboardingPage> get _pages => [
     OnboardingPage(
       title: '¿Qué es... Time Blocking?',
       description: 'El trabajo dividido en bloques de tiempo es una efectiva estrategia para utilizar tu tiempo sabiamente y lograr mejores resultados. Te ayuda a dar mejor estructura a tu flujo de trabajo, te permite concentrarte en una labor a la vez, y limita el distraerse y recaer en procrastinación. El método Pomodoro es utilizado por desarrolladores, diseñadores, escritores y estudiantes a lo largo del mundo.',
       icon: Icons.apple,
-      color: Colors.red,
+      color: Get.theme.colorScheme.error,
     ),
     OnboardingPage(
       title: '¿Cómo funciona?',
       description: 'Primero, elegí la tarea que necesitás completar.\n\nEliminá toda distracción y ajustá el temporizador a 25 minutos.\n\nDisponete a trabajar hasta que se acabe y suene.',
       icon: Icons.lightbulb_outline,
-      color: Colors.orange,
+      color: Get.theme.colorScheme.tertiary,
     ),
     OnboardingPage(
       title: 'Luego, ¡tomáte un receso!',
       description: 'Tomate un receso corto, de cinco minutos. Podrías hacer lagartijas, o tomar algo de aire fresco. Este receso está diseñado para dejarte recuperar energías.',
       icon: Icons.coffee,
-      color: Colors.blue,
+      color: Get.theme.colorScheme.secondary,
     ),
     OnboardingPage(
       title: 'Repetí este ciclo',
@@ -43,7 +44,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       title: '¿Cuáles son los beneficios?',
       description: 'La utilización recurrente y prolongada de esta técnica, te va a permitir lograr grandiosos resultados. Estos ciclos, al tornarse naturales para vos, te van a ayudar a mantenerte despejado y alerta. Tu habilidad para concentrarte y trabajar van a mejorar.',
       icon: Icons.trending_up,
-      color: Colors.purple,
+      color: Get.theme.colorScheme.primaryContainer,
     ),
   ];
 
@@ -187,7 +188,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             },
             style: ElevatedButton.styleFrom(
               backgroundColor: Get.theme.colorScheme.primary,
-              foregroundColor: Colors.white,
+              foregroundColor: Get.theme.colorScheme.onPrimary,
               padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 12),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(25),
@@ -223,52 +224,4 @@ class OnboardingPage {
     required this.icon,
     required this.color,
   });
-}
-
-// Importar la pantalla principal
-class MainNavigationScreen extends StatefulWidget {
-  const MainNavigationScreen({super.key});
-
-  @override
-  State<MainNavigationScreen> createState() => _MainNavigationScreenState();
-}
-
-class _MainNavigationScreenState extends State<MainNavigationScreen> {
-  int _currentIndex = 0;
-
-  final List<Widget> _screens = [
-    // Importar las pantallas aquí
-  ];
-
-  final List<NavigationDestination> _destinations = [
-    const NavigationDestination(
-      icon: Icon(Icons.timer_outlined),
-      selectedIcon: Icon(Icons.timer),
-      label: 'Pomodoro',
-    ),
-    const NavigationDestination(
-      icon: Icon(Icons.settings_outlined),
-      selectedIcon: Icon(Icons.settings),
-      label: 'Configuración',
-    ),
-  ];
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      body: IndexedStack(
-        index: _currentIndex,
-        children: _screens,
-      ),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _currentIndex,
-        onDestinationSelected: (index) {
-          setState(() {
-            _currentIndex = index;
-          });
-        },
-        destinations: _destinations,
-      ),
-    );
-  }
 }

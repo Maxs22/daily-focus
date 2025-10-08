@@ -23,6 +23,7 @@ import 'modules/settings/controllers/settings_controller.dart';
 
 // Views
 import 'modules/pomodoro/views/pomodoro_home_screen.dart';
+import 'modules/pomodoro/views/onboarding_screen.dart';
 import 'modules/statistics/views/statistics_screen.dart';
 import 'modules/settings/views/settings_screen.dart';
 
@@ -100,6 +101,10 @@ class DailyFocusApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final themeController = Get.find<ThemeController>();
+    final storageService = Get.find<StorageService>();
+    
+    // Verificar si es el primer lanzamiento
+    final isFirstLaunch = storageService.isFirstLaunch;
     
     return Obx(() => GetMaterialApp(
       title: 'Daily Focus',
@@ -107,7 +112,7 @@ class DailyFocusApp extends StatelessWidget {
       theme: themeController.lightTheme,
       darkTheme: themeController.darkTheme,
       themeMode: themeController.themeMode,
-      home: const MainNavigationScreen(),
+      home: isFirstLaunch ? const OnboardingScreen() : const MainNavigationScreen(),
       defaultTransition: Transition.fade,
       transitionDuration: const Duration(milliseconds: 300),
     ));

@@ -178,7 +178,7 @@ class _TimerCircleWidgetState extends State<TimerCircleWidget>
                           style: theme.textTheme.displayLarge?.copyWith(
                             fontWeight: FontWeight.w300,
                             fontSize: 64,
-                            color: Colors.white,
+                            color: colorScheme.onSurface,
                             shadows: [
                               Shadow(
                                 color: colorScheme.primary.withOpacity(0.3),

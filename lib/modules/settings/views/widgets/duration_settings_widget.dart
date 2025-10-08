@@ -10,7 +10,6 @@ class DurationSettingsWidget extends StatelessWidget {
     final SettingsController controller = Get.find();
 
     return Card(
-      color: Get.theme.cardColor,
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
@@ -18,37 +17,40 @@ class DurationSettingsWidget extends StatelessWidget {
           children: [
             Text(
               'DURACIONES',
-              style: Get.theme.textTheme.titleMedium?.copyWith(
+              style: Theme.of(context).textTheme.titleMedium?.copyWith(
                 fontWeight: FontWeight.w600,
-                color: Get.theme.colorScheme.onSurface,
+                color: Theme.of(context).colorScheme.onSurface,
               ),
             ),
             const SizedBox(height: 16),
             
             // Configuración de duraciones
             _buildDurationCard(
+              context,
               title: 'POMODORO',
               duration: controller.pomodoroDuration,
               onChanged: controller.updatePomodoroDuration,
-              color: Get.theme.colorScheme.primary,
+              color: Theme.of(context).colorScheme.primary,
             ),
             
             const SizedBox(height: 12),
             
             _buildDurationCard(
+              context,
               title: 'RECESO',
               duration: controller.shortBreakDuration,
               onChanged: controller.updateShortBreakDuration,
-              color: Get.theme.colorScheme.secondary,
+              color: Theme.of(context).colorScheme.secondary,
             ),
             
             const SizedBox(height: 12),
             
             _buildDurationCard(
+              context,
               title: 'DESCANSO',
               duration: controller.longBreakDuration,
               onChanged: controller.updateLongBreakDuration,
-              color: Get.theme.colorScheme.tertiary,
+              color: Theme.of(context).colorScheme.tertiary,
             ),
           ],
         ),
@@ -56,7 +58,8 @@ class DurationSettingsWidget extends StatelessWidget {
     );
   }
 
-  Widget _buildDurationCard({
+  Widget _buildDurationCard(
+    BuildContext context, {
     required String title,
     required int duration,
     required Function(int) onChanged,
@@ -85,8 +88,8 @@ class DurationSettingsWidget extends StatelessWidget {
             child: Center(
               child: Text(
                 duration.toString(),
-                style: Get.textTheme.titleMedium?.copyWith(
-                  color: Colors.white,
+                style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                  color: Theme.of(context).colorScheme.onPrimary,
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -102,15 +105,15 @@ class DurationSettingsWidget extends StatelessWidget {
               children: [
                 Text(
                   title,
-                  style: Get.textTheme.titleSmall?.copyWith(
+                  style: Theme.of(context).textTheme.titleSmall?.copyWith(
                     fontWeight: FontWeight.w600,
                     color: color,
                   ),
                 ),
                 Text(
                   '$duration minutos',
-                  style: Get.textTheme.bodySmall?.copyWith(
-                    color: Get.theme.colorScheme.onSurface.withOpacity(0.7),
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
                   ),
                 ),
               ],
@@ -122,12 +125,14 @@ class DurationSettingsWidget extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               _buildAdjustButton(
+                context,
                 icon: Icons.remove,
                 onTap: () => onChanged(duration - 1),
                 enabled: duration > 1,
               ),
               const SizedBox(width: 8),
               _buildAdjustButton(
+                context,
                 icon: Icons.add,
                 onTap: () => onChanged(duration + 1),
                 enabled: duration < 60,
@@ -139,7 +144,8 @@ class DurationSettingsWidget extends StatelessWidget {
     );
   }
 
-  Widget _buildAdjustButton({
+  Widget _buildAdjustButton(
+    BuildContext context, {
     required IconData icon,
     required VoidCallback onTap,
     required bool enabled,
@@ -150,13 +156,17 @@ class DurationSettingsWidget extends StatelessWidget {
         width: 32,
         height: 32,
         decoration: BoxDecoration(
-          color: enabled ? Get.theme.colorScheme.primary : Colors.grey.withOpacity(0.3),
+          color: enabled 
+              ? Theme.of(context).colorScheme.primary 
+              : Theme.of(context).colorScheme.surfaceContainerHighest.withOpacity(0.3),
           borderRadius: BorderRadius.circular(16),
         ),
         child: Icon(
           icon,
           size: 16,
-          color: enabled ? Colors.white : Colors.grey,
+          color: enabled 
+              ? Theme.of(context).colorScheme.onPrimary 
+              : Theme.of(context).colorScheme.onSurfaceVariant.withOpacity(0.5),
         ),
       ),
     );

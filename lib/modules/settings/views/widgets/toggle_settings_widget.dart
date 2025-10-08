@@ -13,6 +13,7 @@ class ToggleSettingsWidget extends StatelessWidget {
       children: [
         // Configuraciones de toggle
         Obx(() => _buildToggleSetting(
+          context,
           title: 'MODO OSCURO',
           subtitle: 'Activar tema oscuro',
           value: controller.isDarkMode,
@@ -23,6 +24,7 @@ class ToggleSettingsWidget extends StatelessWidget {
         const SizedBox(height: 12),
         
         Obx(() => _buildToggleSetting(
+          context,
           title: 'SONIDOS',
           subtitle: 'Reproducir sonidos en la app',
           value: controller.playSounds,
@@ -33,6 +35,7 @@ class ToggleSettingsWidget extends StatelessWidget {
         const SizedBox(height: 12),
         
         Obx(() => _buildToggleSetting(
+          context,
           title: 'VIBRACIÓN',
           subtitle: 'Vibrar en notificaciones',
           value: controller.vibrationEnabled,
@@ -43,6 +46,7 @@ class ToggleSettingsWidget extends StatelessWidget {
         const SizedBox(height: 12),
         
         Obx(() => _buildToggleSetting(
+          context,
           title: 'INICIAR RECESOS AUTOMÁTICAMENTE',
           subtitle: 'Comenzar descansos sin confirmación',
           value: controller.autoStartBreaks,
@@ -53,6 +57,7 @@ class ToggleSettingsWidget extends StatelessWidget {
         const SizedBox(height: 12),
         
         Obx(() => _buildToggleSetting(
+          context,
           title: 'INICIAR POMODORO AUTOMÁTICAMENTE',
           subtitle: 'Comenzar trabajo sin confirmación',
           value: controller.autoStartPomodoros,
@@ -63,6 +68,7 @@ class ToggleSettingsWidget extends StatelessWidget {
         const SizedBox(height: 12),
         
         Obx(() => _buildToggleSetting(
+          context,
           title: 'MOSTRAR NOTIFICACIÓN',
           subtitle: 'Recibir notificaciones del timer',
           value: controller.showNotifications,
@@ -73,6 +79,7 @@ class ToggleSettingsWidget extends StatelessWidget {
         const SizedBox(height: 12),
         
         Obx(() => _buildToggleSetting(
+          context,
           title: 'MANTENER LA PANTALLA ENCENDIDA',
           subtitle: 'Evitar que la pantalla se apague durante el timer',
           value: controller.keepScreenOn,
@@ -85,7 +92,8 @@ class ToggleSettingsWidget extends StatelessWidget {
     );
   }
 
-  Widget _buildToggleSetting({
+  Widget _buildToggleSetting(
+    BuildContext context, {
     required String title,
     required String subtitle,
     required bool value,
@@ -95,10 +103,10 @@ class ToggleSettingsWidget extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Get.theme.colorScheme.surface,
+        color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
-          color: Get.theme.colorScheme.outline.withOpacity(0.2),
+          color: Theme.of(context).colorScheme.outline.withOpacity(0.2),
         ),
       ),
       child: Row(
@@ -109,15 +117,15 @@ class ToggleSettingsWidget extends StatelessWidget {
             height: 40,
             decoration: BoxDecoration(
               color: value 
-                  ? Get.theme.colorScheme.primary.withOpacity(0.1)
-                  : Colors.grey.withOpacity(0.1),
+                  ? Theme.of(context).colorScheme.primary.withOpacity(0.1)
+                  : Theme.of(context).colorScheme.surfaceContainerHighest.withOpacity(0.3),
               borderRadius: BorderRadius.circular(8),
             ),
             child: Icon(
               icon,
               color: value 
-                  ? Get.theme.colorScheme.primary
-                  : Colors.grey,
+                  ? Theme.of(context).colorScheme.primary
+                  : Theme.of(context).colorScheme.onSurfaceVariant,
               size: 20,
             ),
           ),
@@ -131,14 +139,14 @@ class ToggleSettingsWidget extends StatelessWidget {
               children: [
                 Text(
                   title,
-                  style: Get.textTheme.titleSmall?.copyWith(
+                  style: Theme.of(context).textTheme.titleSmall?.copyWith(
                     fontWeight: FontWeight.w600,
                   ),
                 ),
                 Text(
                   subtitle,
-                  style: Get.textTheme.bodySmall?.copyWith(
-                    color: Get.theme.colorScheme.onSurface.withOpacity(0.7),
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
                   ),
                 ),
               ],
@@ -149,7 +157,7 @@ class ToggleSettingsWidget extends StatelessWidget {
           Switch(
             value: value,
             onChanged: onChanged,
-            activeThumbColor: Get.theme.colorScheme.primary,
+            activeColor: Theme.of(context).colorScheme.primary,
           ),
         ],
       ),

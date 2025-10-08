@@ -38,10 +38,10 @@ class StorageService {
   set dailyGoal(int value) => _getStorage().write('daily_goal', value);
 
   // Configuración de tema
-  String get themeColor => _getStorage().read('theme_color') ?? '#4CAF50';
+  String get themeColor => _getStorage().read('theme_color') ?? '#B39DDB';
   set themeColor(String value) => _getStorage().write('theme_color', value);
 
-  bool get isDarkMode => _getStorage().read('is_dark_mode') ?? false;
+  bool get isDarkMode => _getStorage().read('is_dark_mode') ?? true;
   set isDarkMode(bool value) => _getStorage().write('is_dark_mode', value);
 
   // Configuración de sonidos

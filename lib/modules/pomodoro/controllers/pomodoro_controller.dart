@@ -552,9 +552,8 @@ class PomodoroController extends GetxController with WidgetsBindingObserver {
         updateTaskInDatabase();
       }
       
-      // Reproducir sonido y vibración de Pomodoro completado
+      // Reproducir sonido (incluye vibración si está activada)
       _soundService.playPomodoroCompleteSound();
-      _soundService.vibratePomodoro();
       
       // Mostrar intersticial cada 4 pomodoros (ciclo completo)
       if (_completedPomodorosToday.value % 4 == 0) {
@@ -570,9 +569,8 @@ class PomodoroController extends GetxController with WidgetsBindingObserver {
       _totalBreakTimeToday.value += duration;
       _sessionCompletedBreaks.value++;
       
-      // Reproducir sonido y vibración de descanso completado
+      // Reproducir sonido (incluye vibración si está activada)
       _soundService.playBreakCompleteSound();
-      _soundService.vibrateBreak();
     }
 
     // Guardar estadísticas diarias

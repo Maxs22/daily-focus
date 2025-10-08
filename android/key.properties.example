@@ -1,0 +1,8 @@
+# Archivo de ejemplo para configuración de firma
+# Copia este archivo como 'key.properties' y completa con tus datos reales
+# NUNCA subas key.properties a Git (ya está en .gitignore)
+
+storePassword=TU_PASSWORD_DEL_KEYSTORE
+keyPassword=TU_PASSWORD_DE_LA_KEY
+keyAlias=upload
+storeFile=../upload-keystore.jks

@@ -1,9 +1,9 @@
 import 'package:vibration/vibration.dart';
 import 'package:get/get.dart';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'storage_service.dart';
 
-/// Servicio para manejar vibraciones del Pomodoro
-/// Usa solo vibración del sistema (no requiere archivos de audio)
+/// Servicio para manejar sonidos y vibraciones del Pomodoro
 class SoundService {
   static final SoundService _instance = SoundService._internal();
   factory SoundService() => _instance;
@@ -12,6 +12,7 @@ class SoundService {
   // Inyección de dependencias lazy
   StorageService get _storage => Get.find<StorageService>();
   
+  final FlutterLocalNotificationsPlugin _notificationsPlugin = FlutterLocalNotificationsPlugin();
   bool _isInitialized = false;
   bool? _hasVibrator;
 
@@ -23,51 +24,162 @@ class SoundService {
       _hasVibrator = await Vibration.hasVibrator();
       
       _isInitialized = true;
-      Get.log('SoundService (vibración) inicializado correctamente');
+      Get.log('SoundService inicializado correctamente');
     } catch (e) {
       Get.log('Error al inicializar SoundService: $e');
     }
   }
 
-  /// Reproducir sonido de Pomodoro completado
-  /// Usa vibración del sistema (no requiere archivos de audio)
+  /// Reproducir sonido de Pomodoro completado usando notificación instantánea
   Future<void> playPomodoroCompleteSound() async {
     if (!_storage.playSounds) return;
     
-    // Usar vibración en lugar de sonido
-    // Los sonidos del sistema son más confiables con vibración
-    await vibratePomodoro();
+    try {
+      // Usar notificación local silenciosa pero con sonido
+      const androidDetails = AndroidNotificationDetails(
+        'pomodoro_sound',
+        'Sonidos Pomodoro',
+        channelDescription: 'Sonidos al completar pomodoros',
+        importance: Importance.high,
+        priority: Priority.high,
+        playSound: true,
+        enableVibration: false, // La vibración la manejamos por separado
+        sound: RawResourceAndroidNotificationSound('notification'),
+        timeoutAfter: 100, // Auto-descartar después de 100ms
+      );
+      
+      const iOSDetails = DarwinNotificationDetails(
+        presentSound: true,
+        sound: 'default',
+      );
+      
+      const details = NotificationDetails(
+        android: androidDetails,
+        iOS: iOSDetails,
+      );
+      
+      // Mostrar y ocultar rápidamente
+      await _notificationsPlugin.show(
+        9999, // ID temporal
+        '', // Sin título
+        '', // Sin mensaje
+        details,
+      );
+      
+      // Cancelar inmediatamente (el sonido ya se reprodujo)
+      await Future.delayed(const Duration(milliseconds: 100));
+      await _notificationsPlugin.cancel(9999);
+      
+      // También vibrar si está activado
+      if (_storage.enableVibration) {
+        await vibratePomodoro();
+      }
+    } catch (e) {
+      Get.log('Error al reproducir sonido de Pomodoro: $e');
+      // Fallback: solo vibrar
+      if (_storage.enableVibration) {
+        await vibratePomodoro();
+      }
+    }
   }
 
   /// Reproducir sonido de descanso completado
-  /// Usa vibración del sistema (no requiere archivos de audio)
   Future<void> playBreakCompleteSound() async {
     if (!_storage.playSounds) return;
     
-    // Usar vibración en lugar de sonido
-    await vibrateBreak();
+    try {
+      // Sonido más suave para descansos
+      const androidDetails = AndroidNotificationDetails(
+        'break_sound',
+        'Sonidos Descanso',
+        channelDescription: 'Sonidos al completar descansos',
+        importance: Importance.defaultImportance,
+        priority: Priority.defaultPriority,
+        playSound: true,
+        enableVibration: false,
+        sound: RawResourceAndroidNotificationSound('notification'),
+        timeoutAfter: 100,
+      );
+      
+      const iOSDetails = DarwinNotificationDetails(
+        presentSound: true,
+        sound: 'default',
+      );
+      
+      const details = NotificationDetails(
+        android: androidDetails,
+        iOS: iOSDetails,
+      );
+      
+      await _notificationsPlugin.show(9998, '', '', details);
+      await Future.delayed(const Duration(milliseconds: 100));
+      await _notificationsPlugin.cancel(9998);
+      
+      // También vibrar si está activado
+      if (_storage.enableVibration) {
+        await vibrateBreak();
+      }
+    } catch (e) {
+      Get.log('Error al reproducir sonido de descanso: $e');
+      if (_storage.enableVibration) {
+        await vibrateBreak();
+      }
+    }
   }
 
   /// Reproducir sonido al iniciar timer
-  /// Usa vibración del sistema (no requiere archivos de audio)
   Future<void> playStartSound() async {
     if (!_storage.playSounds) return;
     
-    // Usar vibración en lugar de sonido
-    await vibrateStart();
+    try {
+      const androidDetails = AndroidNotificationDetails(
+        'start_sound',
+        'Sonidos Inicio',
+        channelDescription: 'Sonidos al iniciar timers',
+        importance: Importance.low,
+        priority: Priority.low,
+        playSound: true,
+        enableVibration: false,
+        sound: RawResourceAndroidNotificationSound('notification'),
+        timeoutAfter: 50,
+      );
+      
+      const iOSDetails = DarwinNotificationDetails(
+        presentSound: true,
+        sound: 'default',
+      );
+      
+      const details = NotificationDetails(
+        android: androidDetails,
+        iOS: iOSDetails,
+      );
+      
+      await _notificationsPlugin.show(9997, '', '', details);
+      await Future.delayed(const Duration(milliseconds: 50));
+      await _notificationsPlugin.cancel(9997);
+      
+      // También vibrar si está activado
+      if (_storage.enableVibration) {
+        await vibrateStart();
+      }
+    } catch (e) {
+      Get.log('Error al reproducir sonido de inicio: $e');
+      if (_storage.enableVibration) {
+        await vibrateStart();
+      }
+    }
   }
 
   /// Reproducir sonido de tick (cada segundo)
   /// Deshabilitado para no ser molesto
   Future<void> playTickSound() async {
-    // Deshabilitado - sería muy molesto vibrar cada segundo
+    // Deshabilitado - sería muy molesto
     return;
   }
 
   /// Vibrar al completar Pomodoro
   Future<void> vibratePomodoro() async {
-    // Ahora respeta tanto playSounds como enableVibration
-    if (!_storage.playSounds && !_storage.enableVibration) return;
+    if (!_storage.enableVibration) return;
     if (_hasVibrator != true) return;
     
     try {
@@ -83,8 +195,7 @@ class SoundService {
 
   /// Vibrar al completar descanso
   Future<void> vibrateBreak() async {
-    // Ahora respeta tanto playSounds como enableVibration
-    if (!_storage.playSounds && !_storage.enableVibration) return;
+    if (!_storage.enableVibration) return;
     if (_hasVibrator != true) return;
     
     try {
@@ -112,8 +223,7 @@ class SoundService {
 
   /// Vibración al iniciar timer
   Future<void> vibrateStart() async {
-    // Ahora respeta tanto playSounds como enableVibration
-    if (!_storage.playSounds && !_storage.enableVibration) return;
+    if (!_storage.enableVibration) return;
     if (_hasVibrator != true) return;
     
     try {
@@ -124,11 +234,9 @@ class SoundService {
   }
 
   /// Reproducir sonido de prueba
-  /// Solo usa vibración del sistema
   Future<void> playTestSound() async {
     try {
-      // Usar patrón de vibración de prueba
-      await vibratePomodoro();
+      await playPomodoroCompleteSound();
     } catch (e) {
       Get.log('Error al probar sonido/vibración: $e');
     }
@@ -138,15 +246,17 @@ class SoundService {
   Future<void> stop() async {
     try {
       await Vibration.cancel();
+      // Cancelar cualquier notificación temporal de sonido
+      await _notificationsPlugin.cancel(9999);
+      await _notificationsPlugin.cancel(9998);
+      await _notificationsPlugin.cancel(9997);
     } catch (e) {
-      Get.log('Error al detener vibración: $e');
+      Get.log('Error al detener sonido/vibración: $e');
     }
   }
 
   /// Liberar recursos
   void dispose() {
-    // No hay recursos que liberar
+    // No hay recursos que liberar para notificaciones
   }
 }
-
-

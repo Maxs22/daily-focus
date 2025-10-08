@@ -4,8 +4,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../core/services/ads_service.dart';
 import '../../../core/services/update_service.dart';
 import 'widgets/duration_settings_widget.dart';
-// import 'widgets/theme_settings_widget.dart'; // Removido - Color violeta fijo
-// import 'widgets/sound_settings_widget.dart'; // Removido - Solo switch simple ahora
+import 'widgets/theme_settings_widget.dart';
 import 'widgets/other_settings_widget.dart';
 import 'widgets/update_progress_widget.dart';
 
@@ -51,11 +50,10 @@ class SettingsScreen extends StatelessWidget {
                     
                     const SizedBox(height: 16),
                     
-                    // Configuración de tema - REMOVIDO (Violeta fijo)
-                    // const ThemeSettingsWidget(),
+                    // Configuración de tema
+                    const ThemeSettingsWidget(),
                     
-                    // Configuración de sonidos - REMOVIDO (Solo switch ahora)
-                    // const SoundSettingsWidget(),
+                    const SizedBox(height: 16),
                     
                     // Otros ajustes
                     const OtherSettingsWidget(),

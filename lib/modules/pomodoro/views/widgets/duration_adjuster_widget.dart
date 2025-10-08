@@ -20,7 +20,7 @@ class DurationAdjusterWidget extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.grey.withOpacity(0.1),
+        color: Get.theme.colorScheme.surfaceContainerHighest.withOpacity(0.3),
         borderRadius: BorderRadius.circular(16),
       ),
       child: Column(
@@ -62,7 +62,7 @@ class DurationAdjusterWidget extends StatelessWidget {
         width: 50,
         height: 50,
         decoration: BoxDecoration(
-          color: Colors.grey.withOpacity(0.2),
+          color: Get.theme.colorScheme.surfaceContainerHighest.withOpacity(0.5),
           borderRadius: BorderRadius.circular(25),
         ),
         child: Center(
@@ -90,7 +90,7 @@ class DurationAdjusterWidget extends StatelessWidget {
       child: Text(
         '$minutes min',
         style: Get.textTheme.titleMedium?.copyWith(
-          color: Colors.white,
+          color: Get.theme.colorScheme.onPrimary,
           fontWeight: FontWeight.w600,
         ),
       ),

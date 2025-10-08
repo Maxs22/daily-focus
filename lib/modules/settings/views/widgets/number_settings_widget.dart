@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
 import '../../controllers/settings_controller.dart';
+import 'package:get/get.dart';
 
 class NumberSettingsWidget extends StatelessWidget {
   const NumberSettingsWidget({super.key});
@@ -13,6 +13,7 @@ class NumberSettingsWidget extends StatelessWidget {
       children: [
         // Configuración de Pomodoros hasta descanso
         Obx(() => _buildNumberSetting(
+          context,
           title: 'CANTIDAD DE POMODOROS',
           subtitle: 'HASTA DESCANSO',
           value: controller.pomodorosUntilLongBreak,
@@ -25,6 +26,7 @@ class NumberSettingsWidget extends StatelessWidget {
         
         // Meta diaria
         Obx(() => _buildNumberSetting(
+          context,
           title: 'META DIARIA',
           subtitle: 'POMODOROS POR DÍA',
           value: controller.dailyGoal,
@@ -36,7 +38,8 @@ class NumberSettingsWidget extends StatelessWidget {
     );
   }
 
-  Widget _buildNumberSetting({
+  Widget _buildNumberSetting(
+    BuildContext context, {
     required String title,
     required String subtitle,
     required int value,
@@ -47,10 +50,10 @@ class NumberSettingsWidget extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Get.theme.colorScheme.surface,
+        color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
-          color: Get.theme.colorScheme.outline.withOpacity(0.2),
+          color: Theme.of(context).colorScheme.outline.withOpacity(0.2),
         ),
       ),
       child: Column(
@@ -58,14 +61,14 @@ class NumberSettingsWidget extends StatelessWidget {
         children: [
           Text(
             title,
-            style: Get.textTheme.titleSmall?.copyWith(
+            style: Theme.of(context).textTheme.titleSmall?.copyWith(
               fontWeight: FontWeight.w600,
             ),
           ),
           Text(
             subtitle,
-            style: Get.textTheme.bodySmall?.copyWith(
-              color: Get.theme.colorScheme.onSurface.withOpacity(0.7),
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+              color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
             ),
           ),
           const SizedBox(height: 12),
@@ -77,14 +80,14 @@ class NumberSettingsWidget extends StatelessWidget {
                 width: 60,
                 height: 60,
                 decoration: BoxDecoration(
-                  color: Get.theme.colorScheme.primary,
+                  color: Theme.of(context).colorScheme.primary,
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Center(
                   child: Text(
                     value.toString(),
-                    style: Get.textTheme.titleLarge?.copyWith(
-                      color: Colors.white,
+                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                      color: Theme.of(context).colorScheme.onPrimary,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -98,12 +101,14 @@ class NumberSettingsWidget extends StatelessWidget {
                 child: Row(
                   children: [
                     _buildAdjustButton(
+                      context,
                       icon: Icons.remove,
                       onTap: () => onChanged(value - 1),
                       enabled: value > min,
                     ),
                     const SizedBox(width: 8),
                     _buildAdjustButton(
+                      context,
                       icon: Icons.add,
                       onTap: () => onChanged(value + 1),
                       enabled: value < max,
@@ -118,7 +123,8 @@ class NumberSettingsWidget extends StatelessWidget {
     );
   }
 
-  Widget _buildAdjustButton({
+  Widget _buildAdjustButton(
+    BuildContext context, {
     required IconData icon,
     required VoidCallback onTap,
     required bool enabled,
@@ -130,13 +136,15 @@ class NumberSettingsWidget extends StatelessWidget {
         height: 40,
         decoration: BoxDecoration(
           color: enabled 
-              ? Get.theme.colorScheme.primary 
-              : Colors.grey.withOpacity(0.3),
+              ? Theme.of(context).colorScheme.primary 
+              : Theme.of(context).colorScheme.surfaceContainerHighest.withOpacity(0.3),
           borderRadius: BorderRadius.circular(20),
         ),
         child: Icon(
           icon,
-          color: enabled ? Colors.white : Colors.grey,
+          color: enabled 
+              ? Theme.of(context).colorScheme.onPrimary 
+              : Theme.of(context).colorScheme.onSurfaceVariant.withOpacity(0.5),
           size: 20,
         ),
       ),

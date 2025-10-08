@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
 import 'number_settings_widget.dart';
 import 'toggle_settings_widget.dart';
 import 'reset_button_widget.dart';
@@ -10,7 +9,7 @@ class OtherSettingsWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Card(
-      color: Get.theme.cardColor,
+      color: Theme.of(context).cardColor,
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
@@ -18,9 +17,9 @@ class OtherSettingsWidget extends StatelessWidget {
           children: [
             Text(
               'OTROS AJUSTES',
-              style: Get.theme.textTheme.titleMedium?.copyWith(
+              style: Theme.of(context).textTheme.titleMedium?.copyWith(
                 fontWeight: FontWeight.w600,
-                color: Get.theme.colorScheme.onSurface,
+                color: Theme.of(context).colorScheme.onSurface,
               ),
             ),
             const SizedBox(height: 16),

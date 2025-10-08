@@ -117,7 +117,7 @@ class StatisticsScreen extends StatelessWidget {
                       icon: Icons.access_time,
                       label: 'Tiempo Total',
                       value: '${stats['totalMinutes'] ?? 0}m',
-                      color: const Color(0xFF2196F3),
+                      color: Get.theme.colorScheme.secondary,
                     ),
                   ),
                 ],
@@ -132,7 +132,7 @@ class StatisticsScreen extends StatelessWidget {
                       icon: Icons.task_alt,
                       label: 'Tareas',
                       value: '${stats['uniqueTasks'] ?? 0}',
-                      color: const Color(0xFFFF9800),
+                      color: Get.theme.colorScheme.tertiary,
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -141,7 +141,7 @@ class StatisticsScreen extends StatelessWidget {
                       icon: Icons.local_fire_department,
                       label: 'Racha',
                       value: '${stats['streak'] ?? 0}',
-                      color: const Color(0xFFF44336),
+                      color: Get.theme.colorScheme.error,
                     ),
                   ),
                 ],
@@ -257,8 +257,8 @@ class StatisticsScreen extends StatelessWidget {
       Get.theme.colorScheme.secondary,
       Get.theme.colorScheme.tertiary,
       Get.theme.colorScheme.error,
-      const Color(0xFF9C27B0),
-      const Color(0xFF00BCD4),
+      Get.theme.colorScheme.primaryContainer,
+      Get.theme.colorScheme.secondaryContainer,
     ];
     
     int colorIndex = 0;
@@ -271,10 +271,10 @@ class StatisticsScreen extends StatelessWidget {
         title: '${entry.value}m',
         color: color,
         radius: 50,
-        titleStyle: const TextStyle(
+        titleStyle: TextStyle(
           fontSize: 12,
           fontWeight: FontWeight.bold,
-          color: Colors.white,
+          color: Get.theme.colorScheme.onPrimary,
         ),
       );
     }).toList();
@@ -708,11 +708,11 @@ class StatisticsScreen extends StatelessWidget {
   Color _getTypeColor(String? type) {
     switch (type) {
       case 'pomodoro':
-        return const Color(0xFF4CAF50);
+        return Get.theme.colorScheme.primary;
       case 'shortBreak':
-        return const Color(0xFF2196F3);
+        return Get.theme.colorScheme.secondary;
       case 'longBreak':
-        return const Color(0xFFFF9800);
+        return Get.theme.colorScheme.tertiary;
       default:
         return Get.theme.colorScheme.primary;
     }

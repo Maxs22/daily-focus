@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crear Gráficos para Play Store - Daily Focus</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        
+        h1 {
+            color: #2d3748;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+        
+        .subtitle {
+            color: #718096;
+            margin-bottom: 40px;
+            font-size: 1.1em;
+        }
+        
+        .section {
+            margin-bottom: 40px;
+            padding: 30px;
+            background: #f7fafc;
+            border-radius: 15px;
+            border: 2px solid #e2e8f0;
+        }
+        
+        h2 {
+            color: #4a5568;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .icon-512 {
+            text-align: center;
+            padding: 20px;
+        }
+        
+        canvas {
+            border: 3px solid #cbd5e0;
+            border-radius: 10px;
+            margin: 20px 0;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin: 10px 5px;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+        }
+        
+        .btn:active {
+            transform: translateY(0);
+        }
+        
+        input[type="file"] {
+            display: none;
+        }
+        
+        .file-label {
+            display: inline-block;
+            background: #48bb78;
+            color: white;
+            padding: 15px 30px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(72, 187, 120, 0.4);
+        }
+        
+        .file-label:hover {
+            background: #38a169;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(72, 187, 120, 0.6);
+        }
+        
+        .preview {
+            margin: 20px 0;
+            text-align: center;
+        }
+        
+        .info {
+            background: #bee3f8;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 15px 0;
+            border-left: 4px solid #3182ce;
+        }
+        
+        .success {
+            background: #c6f6d5;
+            border-left-color: #38a169;
+        }
+        
+        .warning {
+            background: #fefcbf;
+            border-left-color: #d69e2e;
+        }
+        
+        .feature-graphic-canvas {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+        }
+        
+        .specs {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+        .spec-card {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            border: 2px solid #e2e8f0;
+        }
+        
+        .spec-card strong {
+            color: #667eea;
+            display: block;
+            margin-bottom: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎨 Crear Gráficos para Play Store</h1>
+        <p class="subtitle">Daily Focus - Generador automático de assets</p>
+        
+        <!-- Ícono 512x512 -->
+        <div class="section">
+            <h2>📱 Ícono de la App (512x512 px)</h2>
+            
+            <div class="specs">
+                <div class="spec-card">
+                    <strong>Tamaño:</strong>
+                    512 x 512 píxeles
+                </div>
+                <div class="spec-card">
+                    <strong>Formato:</strong>
+                    PNG o JPEG
+                </div>
+                <div class="spec-card">
+                    <strong>Peso máx:</strong>
+                    1 MB
+                </div>
+            </div>
+            
+            <div class="info">
+                📤 Sube tu logo (daily-focus.png) y se redimensionará automáticamente a 512x512 px
+            </div>
+            
+            <label for="iconUpload" class="file-label">
+                📁 Seleccionar Logo
+            </label>
+            <input type="file" id="iconUpload" accept="image/*">
+            
+            <div class="preview">
+                <canvas id="iconCanvas" width="512" height="512"></canvas>
+            </div>
+            
+            <button class="btn" onclick="downloadIcon()">💾 Descargar Ícono 512x512</button>
+        </div>
+        
+        <!-- Feature Graphic -->
+        <div class="section">
+            <h2>🎨 Gráfico de Funciones (1024x500 px)</h2>
+            
+            <div class="specs">
+                <div class="spec-card">
+                    <strong>Tamaño:</strong>
+                    1024 x 500 píxeles
+                </div>
+                <div class="spec-card">
+                    <strong>Formato:</strong>
+                    PNG o JPEG
+                </div>
+                <div class="spec-card">
+                    <strong>Peso máx:</strong>
+                    15 MB
+                </div>
+            </div>
+            
+            <div class="info warning">
+                ⚠️ Este gráfico se genera automáticamente con tu logo. Puedes personalizarlo después.
+            </div>
+            
+            <div class="preview">
+                <canvas id="featureCanvas" width="1024" height="500" class="feature-graphic-canvas"></canvas>
+            </div>
+            
+            <button class="btn" onclick="generateFeatureGraphic()">✨ Generar Feature Graphic</button>
+            <button class="btn" onclick="downloadFeatureGraphic()">💾 Descargar Feature Graphic</button>
+        </div>
+        
+        <!-- Instrucciones -->
+        <div class="section">
+            <h2>📋 Instrucciones</h2>
+            
+            <div class="info success">
+                <strong>Paso 1:</strong> Selecciona tu logo (assets/images/daily-focus.png)<br>
+                <strong>Paso 2:</strong> Se generará automáticamente el ícono de 512x512<br>
+                <strong>Paso 3:</strong> Descarga el ícono<br>
+                <strong>Paso 4:</strong> Click en "Generar Feature Graphic"<br>
+                <strong>Paso 5:</strong> Descarga el Feature Graphic<br>
+                <strong>Paso 6:</strong> Sube ambos archivos a Google Play Console
+            </div>
+            
+            <div class="info">
+                💡 <strong>Tip:</strong> Si quieres personalizar el Feature Graphic, puedes usar herramientas como:
+                <ul style="margin-top: 10px; padding-left: 20px;">
+                    <li>Canva (gratis): canva.com</li>
+                    <li>Figma (gratis): figma.com</li>
+                    <li>Photopea (gratis, online): photopea.com</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        let uploadedImage = null;
+        
+        // Cargar imagen
+        document.getElementById('iconUpload').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    const img = new Image();
+                    img.onload = function() {
+                        uploadedImage = img;
+                        drawIcon();
+                        generateFeatureGraphic();
+                    };
+                    img.src = event.target.result;
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+        
+        // Dibujar ícono 512x512
+        function drawIcon() {
+            if (!uploadedImage) return;
+            
+            const canvas = document.getElementById('iconCanvas');
+            const ctx = canvas.getContext('2d');
+            
+            // Limpiar canvas
+            ctx.clearRect(0, 0, 512, 512);
+            
+            // Fondo blanco (opcional)
+            // ctx.fillStyle = '#ffffff';
+            // ctx.fillRect(0, 0, 512, 512);
+            
+            // Calcular escala para mantener proporción
+            const scale = Math.min(512 / uploadedImage.width, 512 / uploadedImage.height);
+            const width = uploadedImage.width * scale;
+            const height = uploadedImage.height * scale;
+            const x = (512 - width) / 2;
+            const y = (512 - height) / 2;
+            
+            // Dibujar imagen centrada
+            ctx.drawImage(uploadedImage, x, y, width, height);
+        }
+        
+        // Generar Feature Graphic
+        function generateFeatureGraphic() {
+            const canvas = document.getElementById('featureCanvas');
+            const ctx = canvas.getContext('2d');
+            
+            // Fondo degradado
+            const gradient = ctx.createLinearGradient(0, 0, 1024, 500);
+            gradient.addColorStop(0, '#1a1a2e');
+            gradient.addColorStop(1, '#16213e');
+            ctx.fillStyle = gradient;
+            ctx.fillRect(0, 0, 1024, 500);
+            
+            // Si hay logo, dibujarlo
+            if (uploadedImage) {
+                // Logo en el lado izquierdo
+                const logoSize = 300;
+                const scale = Math.min(logoSize / uploadedImage.width, logoSize / uploadedImage.height);
+                const width = uploadedImage.width * scale;
+                const height = uploadedImage.height * scale;
+                const x = 100;
+                const y = (500 - height) / 2;
+                
+                ctx.drawImage(uploadedImage, x, y, width, height);
+            }
+            
+            // Texto
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 72px Segoe UI, Arial, sans-serif';
+            ctx.textAlign = 'right';
+            ctx.fillText('Daily Focus', 924, 200);
+            
+            ctx.font = '36px Segoe UI, Arial, sans-serif';
+            ctx.fillStyle = '#a0aec0';
+            ctx.fillText('Técnica Pomodoro', 924, 250);
+            ctx.fillText('para Productividad', 924, 295);
+            
+            // Decoración: Ícono de tomate emoji
+            ctx.font = '64px Arial';
+            ctx.textAlign = 'right';
+            ctx.fillText('🍅', 924, 380);
+        }
+        
+        // Descargar ícono
+        function downloadIcon() {
+            const canvas = document.getElementById('iconCanvas');
+            const link = document.createElement('a');
+            link.download = 'daily-focus-icon-512x512.png';
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+        }
+        
+        // Descargar Feature Graphic
+        function downloadFeatureGraphic() {
+            const canvas = document.getElementById('featureCanvas');
+            const link = document.createElement('a');
+            link.download = 'daily-focus-feature-graphic-1024x500.png';
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+        }
+        
+        // Generar feature graphic por defecto
+        window.onload = function() {
+            generateFeatureGraphic();
+        };
+    </script>
+</body>
+</html>

@@ -59,3 +59,13 @@ firebase_options.dart
 *.key
 *.pem
 secrets/
+
+# Android Signing (CRÍTICO - NUNCA SUBIR)
+android/key.properties
+android/*.jks
+android/*.keystore
+android/app/upload-keystore.jks
+
+# ProGuard mapping files (útiles para debugging, pero sensibles)
+android/app/proguard/
+android/app/mapping.txt

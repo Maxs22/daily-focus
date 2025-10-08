@@ -1,0 +1,123 @@
+═══════════════════════════════════════════════════════════════
+  NOTAS DE VERSIÓN - DAILY FOCUS
+  Para Google Play Console (es-419)
+═══════════════════════════════════════════════════════════════
+
+VERSION 1.0.0 - LANZAMIENTO INICIAL
+═══════════════════════════════════════════════════════════════
+
+🎉 ¡Bienvenido a Daily Focus!
+
+Mejorá tu productividad con la técnica Pomodoro, el método más efectivo para mantener el enfoque y lograr más en menos tiempo.
+
+✨ CARACTERÍSTICAS PRINCIPALES:
+
+⏱️ Timer Pomodoro Personalizable
+• Ajustá la duración de trabajo y descansos según tu ritmo
+• Sesiones de 25 minutos con descansos automáticos
+• El timer continúa funcionando aunque cierres la app
+
+📊 Estadísticas Detalladas
+• Seguimiento diario, semanal y mensual de tu productividad
+• Visualizá tu progreso con gráficos intuitivos
+• Establecé metas diarias y alcanzá tus objetivos
+
+✅ Gestión de Tareas
+• Asigná pomodoros a tareas específicas
+• Marcá tareas completadas y seguí tu avance
+• Organizá tu día de forma eficiente
+
+🔔 Notificaciones Inteligentes
+• Recibí alertas al completar cada sesión
+• Recordatorios para tomar descansos
+• Funciona en segundo plano sin interrupciones
+
+🎨 Interfaz Moderna
+• Diseño minimalista y fácil de usar
+• Modo oscuro y claro
+• Animaciones suaves
+
+💪 Comenzá hoy a trabajar de forma más inteligente, no más dura.
+
+¡Descargá Daily Focus y transformá tu productividad!
+
+
+═══════════════════════════════════════════════════════════════
+
+VERSIÓN CORTA (para actualizaciones futuras):
+═══════════════════════════════════════════════════════════════
+
+🍅 Versión 1.0.0
+
+• Timer Pomodoro totalmente funcional
+• Estadísticas de productividad
+• Gestión de tareas integrada
+• Notificaciones inteligentes
+• Modo oscuro/claro
+• Primera versión pública
+
+¡Gracias por usar Daily Focus!
+
+
+═══════════════════════════════════════════════════════════════
+
+VERSIÓN MUY CORTA (límite de caracteres):
+═══════════════════════════════════════════════════════════════
+
+Primera versión de Daily Focus. Timer Pomodoro, estadísticas detalladas, gestión de tareas y notificaciones. ¡Mejorá tu productividad hoy!
+
+
+═══════════════════════════════════════════════════════════════
+
+PARA FUTURAS ACTUALIZACIONES:
+═══════════════════════════════════════════════════════════════
+
+VERSIÓN 1.1.0 - Mejoras y Correcciones
+═══════════════════════════════════════════════════════════════
+
+🔧 Mejoras:
+• Nuevo diseño de estadísticas
+• Mejoras de rendimiento
+• Optimización de batería
+
+🐛 Correcciones:
+• Corrección de notificaciones en Android 13+
+• Mejoras en la sincronización de datos
+• Correcciones menores de UI
+
+Gracias por tu feedback. ¡Seguimos mejorando!
+
+
+═══════════════════════════════════════════════════════════════
+
+CONSEJOS PARA ESCRIBIR NOTAS DE VERSIÓN:
+═══════════════════════════════════════════════════════════════
+
+✓ Usá un tono amigable y cercano
+✓ Destacá las características más importantes
+✓ Usá emojis moderadamente (mejora legibilidad)
+✓ Mencioná correcciones de bugs si existen
+✓ Agradecé a los usuarios por su feedback
+✓ Mantené un máximo de 500 caracteres para móvil
+✓ Usá español neutro latinoamericano (vos/tú)
+
+✗ No uses jerga técnica innecesaria
+✗ No copies descripciones genéricas
+✗ No mientas sobre características que no tiene
+✗ No prometas funciones futuras sin confirmar
+
+
+═══════════════════════════════════════════════════════════════
+
+DÓNDE PEGAR ESTAS NOTAS:
+═══════════════════════════════════════════════════════════════
+
+Google Play Console → Tu App → Versión → "Notas de la versión"
+
+1. Selecciona idioma: Español (Latinoamérica)
+2. Pega la versión que prefieras (corta, media o larga)
+3. Máximo 500 caracteres recomendado
+4. Guarda los cambios
+
+
+═══════════════════════════════════════════════════════════════

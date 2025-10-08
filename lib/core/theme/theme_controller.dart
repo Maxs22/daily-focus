@@ -9,9 +9,10 @@ class ThemeController extends GetxController {
   // Inyección de dependencias lazy
   StorageService get _storage => Get.find<StorageService>();
   
-  // Estado observable del tema - Violeta clarito por defecto
+  // Estado observable del tema - Violeta clarito por defecto, modo oscuro activado
   final Rx<Color> _primaryColor = AppTheme.defaultColor.obs;
-  final RxBool _isDarkMode = false.obs;
+  final RxBool _isDarkMode = true.obs;
+  final RxString _themeColorHex = ''.obs;
   
   // Temas reactivos
   late final Rx<ThemeData> _lightTheme;
@@ -20,7 +21,7 @@ class ThemeController extends GetxController {
   // Getters
   Color get primaryColor => _primaryColor.value;
   bool get isDarkMode => _isDarkMode.value;
-  String get themeColorHex => '#${_primaryColor.value.value.toRadixString(16).substring(2).toUpperCase()}';
+  String get themeColorHex => _themeColorHex.value;
   
   // Getters de temas dinámicos (ahora reactivos)
   ThemeData get lightTheme => _lightTheme.value;
@@ -31,8 +32,13 @@ class ThemeController extends GetxController {
   void onInit() {
     super.onInit();
     
-    // Cargar configuración guardada PRIMERO
+    // Cargar configuración guardada PRIMERO (esto actualiza _themeColorHex)
     _loadThemeFromStorage();
+    
+    // Si no se cargó ningún color, usar el por defecto
+    if (_themeColorHex.value.isEmpty) {
+      _themeColorHex.value = '#${_primaryColor.value.value.toRadixString(16).substring(2).toUpperCase()}';
+    }
     
     // Inicializar temas con el color cargado
     _lightTheme = Rx<ThemeData>(AppTheme.lightTheme(_primaryColor.value));
@@ -60,6 +66,7 @@ class ThemeController extends GetxController {
     try {
       final colorHex = _storage.themeColor;
       _primaryColor.value = Color(int.parse(colorHex.replaceFirst('#', '0xFF')));
+      _themeColorHex.value = colorHex;
       _isDarkMode.value = _storage.isDarkMode;
       
       Get.log('Tema cargado: $colorHex, Modo oscuro: ${_isDarkMode.value}');
@@ -73,11 +80,17 @@ class ThemeController extends GetxController {
     try {
       final color = Color(int.parse(colorHex.replaceFirst('#', '0xFF')));
       _primaryColor.value = color;
+      _themeColorHex.value = colorHex;
       _storage.themeColor = colorHex;
       
-      Get.log('Color cambiado a: $colorHex');
+      // Regenerar los temas con el nuevo color
+      _lightTheme.value = AppTheme.lightTheme(color);
+      _darkTheme.value = AppTheme.darkTheme(color);
       
-      // El tema se actualiza automáticamente mediante ever() en onInit
+      // Forzar actualización inmediata del tema
+      Get.changeTheme(_isDarkMode.value ? _darkTheme.value : _lightTheme.value);
+      
+      Get.log('Color cambiado a: $colorHex');
     } catch (e) {
       Get.log('Error cambiando color: $e');
     }
@@ -110,6 +123,7 @@ class ThemeController extends GetxController {
   /// Restablecer tema por defecto
   void resetToDefaultTheme() {
     _primaryColor.value = const Color(0xFF9C27B0); // Violeta
+    _themeColorHex.value = '#9C27B0';
     _isDarkMode.value = false;
     _storage.themeColor = '#9C27B0';
     _storage.isDarkMode = false;
