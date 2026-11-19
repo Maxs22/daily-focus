@@ -30,6 +30,12 @@ class PomodoroController extends GetxController with WidgetsBindingObserver {
 
   // Timer principal
   Timer? _timer;
+  Timer? _dayRolloverTimer;
+  bool _isInBackground = false;
+  int _taskSelectionRevision = 0;
+  DateTime? _statisticsDate;
+  DateTime? _requestedStatisticsDate;
+  Future<void> _statisticsUpdates = Future<void>.value();
   
   // Estado del timer
   final Rx<PomodoroTimer> _currentTimer = Rx<PomodoroTimer>(
@@ -103,10 +109,11 @@ class PomodoroController extends GetxController with WidgetsBindingObserver {
   void onClose() {
     WidgetsBinding.instance.removeObserver(this);
     // Guardar estado del timer si está corriendo
-    if (_currentTimer.value.isRunning) {
+    if (_currentTimer.value.isRunning && !_isInBackground) {
       _saveTimerState();
     }
     _timer?.cancel();
+    _dayRolloverTimer?.cancel();
     super.onClose();
   }
 
@@ -114,9 +121,16 @@ class PomodoroController extends GetxController with WidgetsBindingObserver {
   void didChangeAppLifecycleState(AppLifecycleState state) {
     super.didChangeAppLifecycleState(state);
     
+    if (!_isInitialized.value) return;
+
     switch (state) {
       case AppLifecycleState.paused:
       case AppLifecycleState.inactive:
+      case AppLifecycleState.detached:
+      case AppLifecycleState.hidden:
+        if (_isInBackground) break;
+        _isInBackground = true;
+        _timer?.cancel();
         // App pasa a segundo plano - guardar estado y programar notificación
         if (_currentTimer.value.isRunning) {
           _saveTimerState();
@@ -141,16 +155,9 @@ class PomodoroController extends GetxController with WidgetsBindingObserver {
       case AppLifecycleState.resumed:
         // App vuelve a primer plano - restaurar estado
         Get.log('🟢 App en foreground - Restaurando estado');
+        _isInBackground = false;
+        _refreshTodayStatistics();
         _restoreTimerState();
-        break;
-      
-      case AppLifecycleState.detached:
-      case AppLifecycleState.hidden:
-        // App está siendo destruida
-        if (_currentTimer.value.isRunning) {
-          _saveTimerState();
-          _scheduleTimerCompletionNotification();
-        }
         break;
     }
   }
@@ -180,19 +187,21 @@ class PomodoroController extends GetxController with WidgetsBindingObserver {
   }
 
   // Restaurar estado del timer desde background
-  Future<void> _restoreTimerState() async {
+  Future<bool> _restoreTimerState() async {
     try {
       final state = _storage.timerState;
       if (state == null) {
         Get.log('ℹ️ No hay estado guardado para restaurar');
-        return;
+        return false;
       }
 
       Get.log('🔄 Intentando restaurar timer...');
 
       final savedAt = DateTime.parse(state['savedAt'] as String);
       final now = DateTime.now();
-      final elapsedSeconds = now.difference(savedAt).inSeconds;
+      final elapsedSeconds = now.isBefore(savedAt)
+          ? 0
+          : now.difference(savedAt).inSeconds;
 
       Get.log('⏱️ Tiempo transcurrido en background: ${elapsedSeconds}s');
 
@@ -200,7 +209,7 @@ class PomodoroController extends GetxController with WidgetsBindingObserver {
       if (!wasRunning) {
         _storage.clearTimerState();
         Get.log('ℹ️ Timer no estaba corriendo, limpiando estado');
-        return;
+        return false;
       }
 
       final savedRemainingSeconds = state['remainingSeconds'] as int;
@@ -208,21 +217,6 @@ class PomodoroController extends GetxController with WidgetsBindingObserver {
       
       Get.log('⏱️ Tiempo restante calculado: ${remainingSeconds}s (original: ${savedRemainingSeconds}s)');
       
-      if (remainingSeconds <= 0) {
-        // El timer terminó mientras estaba en background
-        _storage.clearTimerState();
-        Get.snackbar(
-          '⏰ Timer Completado',
-          'El timer terminó mientras estabas ausente',
-          snackPosition: SnackPosition.BOTTOM,
-          backgroundColor: Get.theme.colorScheme.tertiary,
-          colorText: Get.theme.colorScheme.onTertiary,
-          duration: const Duration(seconds: 4),
-        );
-        Get.log('⏰ Timer terminó en background');
-        return;
-      }
-
       // Restaurar el timer
       final typeStr = state['type'] as String;
       PomodoroType type = PomodoroType.pomodoro;
@@ -239,23 +233,37 @@ class PomodoroController extends GetxController with WidgetsBindingObserver {
       _sessionTotalWorkTime.value = state['sessionWorkTime'] as int? ?? 0;
       
       final taskId = state['taskId'] as int?;
-      if (taskId != null) {
-        _currentTask.value = _tasks.firstWhereOrNull((task) => task.id == taskId);
-      }
+      _currentTask.value = taskId != null && _currentTaskTitle.value.trim().isNotEmpty
+          ? _tasks.firstWhereOrNull((task) => task.id == taskId)
+          : null;
+
+      _timer?.cancel();
 
       // Restaurar timer con tiempo actualizado
       _currentTimer.value = PomodoroTimer(
         state: TimerState.running,
         totalSeconds: state['totalSeconds'] as int,
-        remainingSeconds: remainingSeconds,
+        remainingSeconds: remainingSeconds > 0 ? remainingSeconds : 0,
         type: type,
         startTime: state['startTime'] != null 
             ? DateTime.parse(state['startTime'] as String)
-            : DateTime.now(),
-        taskDescription: _currentTaskTitle.value,
+            : savedAt.subtract(Duration(
+                seconds: (state['totalSeconds'] as int) - savedRemainingSeconds,
+              )),
+        taskDescription: type == PomodoroType.pomodoro && _currentTaskTitle.value.isNotEmpty
+            ? _currentTaskTitle.value
+            : null,
         completedPomodoros: _sessionCompletedPomodoros.value,
         completedBreaks: _sessionCompletedBreaks.value,
       );
+
+      if (remainingSeconds <= 0) {
+        _completeTimer(
+          completedAt: savedAt.add(Duration(seconds: savedRemainingSeconds)),
+        );
+        Get.log('⏰ Timer terminado en background y sesión registrada');
+        return true;
+      }
 
       // Reiniciar countdown
       _startCountdown();
@@ -272,9 +280,11 @@ class PomodoroController extends GetxController with WidgetsBindingObserver {
       );
 
       Get.log('✅ Timer restaurado exitosamente: ${_currentTimer.value.formattedTime}');
+      return true;
     } catch (e) {
       Get.log('❌ Error al restaurar timer: $e');
       _storage.clearTimerState();
+      return false;
     }
   }
 
@@ -291,14 +301,18 @@ class PomodoroController extends GetxController with WidgetsBindingObserver {
       await loadTasks();
       
       // Intentar restaurar timer desde background
-      await _restoreTimerState();
+      final restored = await _restoreTimerState();
       
-      // Si no se restauró, configurar timer inicial
-      if (!_currentTimer.value.isRunning) {
+      // Conservar también el siguiente timer preparado tras una restauración vencida.
+      if (!restored) {
         _setupInitialTimer();
       }
       
       _isInitialized.value = true;
+      final lifecycle = WidgetsBinding.instance.lifecycleState;
+      if (lifecycle != null && lifecycle != AppLifecycleState.resumed) {
+        didChangeAppLifecycleState(lifecycle);
+      }
     } catch (e) {
       Get.log('Error al inicializar PomodoroController: $e');
     }
@@ -315,18 +329,35 @@ class PomodoroController extends GetxController with WidgetsBindingObserver {
   }
 
   // Cargar estadísticas del día actual
-  Future<void> _loadTodayStatistics() async {
+  DateTime _dateOnly(DateTime date) => DateTime(date.year, date.month, date.day);
+
+  // Serializar cargas y guardados para no mezclar dos días ni perder incrementos.
+  void _refreshTodayStatistics() {
+    if (isClosed) return;
+    final today = _dateOnly(DateTime.now());
+    if (_requestedStatisticsDate == today) return;
+    _requestedStatisticsDate = today;
+    _statisticsUpdates = _statisticsUpdates.then((_) => _loadTodayStatistics());
+  }
+
+  Future<void> _loadTodayStatistics({DateTime? date}) async {
+    final day = _dateOnly(date ?? DateTime.now());
     try {
-      final today = DateTime.now();
-      final stats = await _databaseService.getDailyStatistics(today);
-      
-      if (stats != null) {
-        _completedPomodorosToday.value = stats['pomodoros_completed'] ?? 0;
-        _completedBreaksToday.value = 0; // Se calcula dinámicamente
-        _totalWorkTimeToday.value = stats['total_work_time'] ?? 0;
-        _totalBreakTimeToday.value = stats['total_break_time'] ?? 0;
+      final stats = await _databaseService.getDailyStatistics(day);
+      _completedPomodorosToday.value = stats?['pomodoros_completed'] ?? 0;
+      _completedBreaksToday.value = 0; // No se persiste por separado
+      _totalWorkTimeToday.value = stats?['total_work_time'] ?? 0;
+      _totalBreakTimeToday.value = stats?['total_break_time'] ?? 0;
+      _statisticsDate = day;
+      _requestedStatisticsDate = day;
+      _dayRolloverTimer?.cancel();
+      final now = DateTime.now();
+      final midnight = DateTime(now.year, now.month, now.day + 1);
+      if (!isClosed) {
+        _dayRolloverTimer = Timer(midnight.difference(now), _refreshTodayStatistics);
       }
     } catch (e) {
+      _requestedStatisticsDate = null;
       Get.log('Error al cargar estadísticas del día: $e');
     }
   }
@@ -365,6 +396,8 @@ class PomodoroController extends GetxController with WidgetsBindingObserver {
     _soundService.playStartSound();
     _soundService.vibrateStart();
     
+    _saveTimerState();
+
     // Programar notificación para despertar la app cuando termine el timer
     _scheduleTimerCompletionNotification();
   }
@@ -473,7 +506,13 @@ class PomodoroController extends GetxController with WidgetsBindingObserver {
 
   // Iniciar countdown
   void _startCountdown() {
+    _timer?.cancel();
     _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      if (!identical(timer, _timer) || !_currentTimer.value.isRunning) {
+        timer.cancel();
+        return;
+      }
+      _refreshTodayStatistics();
       final current = _currentTimer.value;
       
       if (current.remainingSeconds <= 1) {
@@ -487,8 +526,12 @@ class PomodoroController extends GetxController with WidgetsBindingObserver {
   }
 
   // Completar timer
-  void _completeTimer() {
+  void _completeTimer({DateTime? completedAt}) {
+    if (!_currentTimer.value.isRunning) return;
     _timer?.cancel();
+    _storage.clearTimerState();
+    _notificationService.cancelNotification(100);
+    final endTime = completedAt ?? DateTime.now();
     
     final completed = _currentTimer.value.copyWith(
       state: TimerState.completed,
@@ -498,10 +541,10 @@ class PomodoroController extends GetxController with WidgetsBindingObserver {
     _currentTimer.value = completed;
     
     // Guardar sesión completada
-    _saveCompletedSession();
+    _saveCompletedSession(completed, endTime);
     
     // Actualizar estadísticas
-    _updateStatistics();
+    _updateStatistics(endTime);
     
     // Mostrar notificación - COMENTADO para evitar duplicados
     // El NotificationService ya maneja las notificaciones programadas
@@ -514,15 +557,15 @@ class PomodoroController extends GetxController with WidgetsBindingObserver {
   }
 
   // Guardar sesión completada
-  Future<void> _saveCompletedSession() async {
+  Future<void> _saveCompletedSession(PomodoroTimer completed, DateTime endTime) async {
     try {
       final session = PomodoroSession(
-        startTime: _currentTimer.value.startTime!,
-        endTime: DateTime.now(),
-        duration: _currentTimer.value.totalSeconds ~/ 60,
-        type: _currentTimer.value.type,
+        startTime: completed.startTime!,
+        endTime: endTime,
+        duration: completed.totalSeconds ~/ 60,
+        type: completed.type,
         isCompleted: true,
-        taskDescription: _currentTimer.value.taskDescription,
+        taskDescription: completed.taskDescription,
         createdAt: DateTime.now(),
       );
 
@@ -537,13 +580,11 @@ class PomodoroController extends GetxController with WidgetsBindingObserver {
   }
 
   // Actualizar estadísticas
-  void _updateStatistics() {
+  void _updateStatistics(DateTime completedAt) {
     final type = _currentTimer.value.type;
     final duration = _currentTimer.value.totalSeconds ~/ 60;
     
     if (type == PomodoroType.pomodoro) {
-      _completedPomodorosToday.value++;
-      _totalWorkTimeToday.value += duration;
       _sessionCompletedPomodoros.value++;
       _sessionTotalWorkTime.value += duration; // Agregar tiempo real trabajado
       
@@ -555,31 +596,44 @@ class PomodoroController extends GetxController with WidgetsBindingObserver {
       // Reproducir sonido (incluye vibración si está activada)
       _soundService.playPomodoroCompleteSound();
       
-      // Mostrar intersticial cada 4 pomodoros (ciclo completo)
-      if (_completedPomodorosToday.value % 4 == 0) {
-        _showInterstitialAd('4 pomodoros completados - Ciclo completo');
-      }
-      
-      // Mostrar intersticial al alcanzar la meta diaria
-      if (isDailyGoalAchieved && _completedPomodorosToday.value == _dailyGoal.value) {
-        _showInterstitialAd('Meta diaria alcanzada');
-      }
     } else {
-      _completedBreaksToday.value++;
-      _totalBreakTimeToday.value += duration;
       _sessionCompletedBreaks.value++;
       
       // Reproducir sonido (incluye vibración si está activada)
       _soundService.playBreakCompleteSound();
     }
 
-    // Guardar estadísticas diarias
-    _saveDailyStatistics();
-    
-    // Verificar si se alcanzó la meta diaria
-    if (type == PomodoroType.pomodoro && isDailyGoalAchieved) {
-      _showDailyGoalNotification();
-    }
+    _statisticsUpdates = _statisticsUpdates.then((_) async {
+      final day = _dateOnly(completedAt);
+      if (_statisticsDate != day) {
+        await _loadTodayStatistics(date: day);
+      }
+      // Una carga fallida no debe sobrescribir otro día con contadores viejos.
+      if (_statisticsDate != day) return;
+      if (type == PomodoroType.pomodoro) {
+        _completedPomodorosToday.value++;
+        _totalWorkTimeToday.value += duration;
+      } else {
+        _completedBreaksToday.value++;
+        _totalBreakTimeToday.value += duration;
+      }
+      await _saveDailyStatistics();
+
+      if (day == _dateOnly(DateTime.now()) && type == PomodoroType.pomodoro) {
+        if (_completedPomodorosToday.value % 4 == 0) {
+          _showInterstitialAd('4 pomodoros completados - Ciclo completo');
+        }
+        if (isDailyGoalAchieved && _completedPomodorosToday.value == _dailyGoal.value) {
+          _showInterstitialAd('Meta diaria alcanzada');
+        }
+        if (isDailyGoalAchieved) _showDailyGoalNotification();
+      }
+      if (_statisticsDate != _dateOnly(DateTime.now())) {
+        await _loadTodayStatistics();
+      }
+    }).catchError((Object error) {
+      Get.log('Error al actualizar estadísticas: $error');
+    });
   }
 
   // Mostrar anuncio intersticial
@@ -590,11 +644,9 @@ class PomodoroController extends GetxController with WidgetsBindingObserver {
   // Guardar estadísticas diarias
   Future<void> _saveDailyStatistics() async {
     try {
-      final today = DateTime.now();
+      final today = _statisticsDate;
+      if (today == null) return;
       final dateStr = today.toIso8601String().split('T')[0];
-      
-      final stats = await _databaseService.getDailyStatistics(today);
-      
       final statsData = {
         'date': dateStr,
         'pomodoros_completed': _completedPomodorosToday.value,
@@ -605,6 +657,7 @@ class PomodoroController extends GetxController with WidgetsBindingObserver {
         'created_at': DateTime.now().toIso8601String(),
       };
 
+      final stats = await _databaseService.getDailyStatistics(today);
       if (stats != null) {
         await _databaseService.updateDailyStatistics(dateStr, statsData);
       } else {
@@ -713,6 +766,11 @@ class PomodoroController extends GetxController with WidgetsBindingObserver {
 
   // Actualizar solo el título de la tarea sin resetear sesión
   void updateTaskTitle(String title) {
+    if (title.trim().isEmpty) {
+      setTaskTitle('');
+      return;
+    }
+    _taskSelectionRevision++;
     _currentTaskTitle.value = title;
     
     // Actualizar el timer actual con la nueva tarea
@@ -725,6 +783,11 @@ class PomodoroController extends GetxController with WidgetsBindingObserver {
 
   // Establecer título de tarea y resetear sesión
   void setTaskTitle(String title) {
+    _taskSelectionRevision++;
+    if (title.trim().isEmpty) {
+      title = '';
+      _currentTask.value = null;
+    }
     _currentTaskTitle.value = title;
     _sessionCompletedPomodoros.value = 0;
     _sessionCompletedBreaks.value = 0;
@@ -742,6 +805,7 @@ class PomodoroController extends GetxController with WidgetsBindingObserver {
 
   // Resetear sesión actual
   void resetSession() {
+    _taskSelectionRevision++;
     _sessionCompletedPomodoros.value = 0;
     _sessionCompletedBreaks.value = 0;
     _sessionTotalWorkTime.value = 0;
@@ -883,7 +947,14 @@ class PomodoroController extends GetxController with WidgetsBindingObserver {
         isCompleted: false,
       );
 
+      final selectionRevision = _taskSelectionRevision;
       final taskId = await _databaseService.insertTask(task.toMap());
+      // Conservar la tarea guardada sin reactivar una selección borrada/editada.
+      if (selectionRevision != _taskSelectionRevision) {
+        await loadTasks();
+        return;
+      }
+      _taskSelectionRevision++;
       
       // Crear tarea con ID asignado
       final taskWithId = task.copyWith(id: taskId);
@@ -932,7 +1003,10 @@ class PomodoroController extends GetxController with WidgetsBindingObserver {
         updatedTask.toMap(),
       );
 
-      _currentTask.value = updatedTask;
+      // El usuario puede haber desvinculado la tarea mientras se guardaba.
+      if (_currentTask.value?.id == updatedTask.id) {
+        _currentTask.value = updatedTask;
+      }
       
       // Recargar lista
       await loadTasks();

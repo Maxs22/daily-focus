@@ -43,14 +43,16 @@ class PomodoroTimer {
     );
   }
 
-  // Crear copia con cambios
+  static const Object _unchanged = Object();
+
+  // Crear copia con cambios; null permite limpiar los campos opcionales.
   PomodoroTimer copyWith({
     TimerState? state,
     int? totalSeconds,
     int? remainingSeconds,
     PomodoroType? type,
-    String? taskDescription,
-    DateTime? startTime,
+    Object? taskDescription = _unchanged,
+    Object? startTime = _unchanged,
     int? completedPomodoros,
     int? completedBreaks,
   }) {
@@ -59,8 +61,12 @@ class PomodoroTimer {
       totalSeconds: totalSeconds ?? this.totalSeconds,
       remainingSeconds: remainingSeconds ?? this.remainingSeconds,
       type: type ?? this.type,
-      taskDescription: taskDescription ?? this.taskDescription,
-      startTime: startTime ?? this.startTime,
+      taskDescription: identical(taskDescription, _unchanged)
+          ? this.taskDescription
+          : taskDescription as String?,
+      startTime: identical(startTime, _unchanged)
+          ? this.startTime
+          : startTime as DateTime?,
       completedPomodoros: completedPomodoros ?? this.completedPomodoros,
       completedBreaks: completedBreaks ?? this.completedBreaks,
     );
@@ -192,11 +198,18 @@ class PomodoroTimer {
         other.state == state &&
         other.totalSeconds == totalSeconds &&
         other.remainingSeconds == remainingSeconds &&
-        other.type == type;
+        other.type == type &&
+        other.taskDescription == taskDescription &&
+        other.startTime == startTime &&
+        other.completedPomodoros == completedPomodoros &&
+        other.completedBreaks == completedBreaks;
   }
 
   @override
   int get hashCode {
-    return Object.hash(state, totalSeconds, remainingSeconds, type);
+    return Object.hash(
+      state, totalSeconds, remainingSeconds, type,
+      taskDescription, startTime, completedPomodoros, completedBreaks,
+    );
   }
 }
