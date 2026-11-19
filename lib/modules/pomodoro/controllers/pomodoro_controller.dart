@@ -52,6 +52,10 @@ class PomodoroController extends GetxController with WidgetsBindingObserver {
   final RxInt _pomodorosUntilLongBreak = 4.obs;
   final RxInt _dailyGoal = 8.obs;
 
+  // Evento emitido solamente después de persistir una sesión completada.
+  final RxInt _persistedSessionRevision = 0.obs;
+  RxInt get persistedSessionRevision => _persistedSessionRevision;
+
   // Estadísticas
   final RxInt _completedPomodorosToday = 0.obs;
   final RxInt _completedBreaksToday = 0.obs;
@@ -536,6 +540,8 @@ class PomodoroController extends GetxController with WidgetsBindingObserver {
     final completed = _currentTimer.value.copyWith(
       state: TimerState.completed,
       remainingSeconds: 0,
+      completedPomodoros: _sessionCompletedPomodoros.value,
+      completedBreaks: _sessionCompletedBreaks.value,
     );
     
     _currentTimer.value = completed;
@@ -550,10 +556,17 @@ class PomodoroController extends GetxController with WidgetsBindingObserver {
     // El NotificationService ya maneja las notificaciones programadas
     // _showCompletionNotification();
     
-    // Preparar siguiente timer
-    _prepareNextTimer();
-    
     _updateKeepScreenOn(false);
+
+    // El siguiente intervalo empieza ahora, nunca se simulan ciclos vencidos.
+    _prepareNextTimer();
+    final lifecycle = WidgetsBinding.instance.lifecycleState;
+    final canAutoStart = !_isInBackground &&
+        (lifecycle == null || lifecycle == AppLifecycleState.resumed);
+    final autoStart = _currentTimer.value.type == PomodoroType.pomodoro
+        ? _storage.autoStartPomodoros
+        : _storage.autoStartBreaks;
+    if (canAutoStart && autoStart) startTimer();
   }
 
   // Guardar sesión completada
@@ -571,7 +584,8 @@ class PomodoroController extends GetxController with WidgetsBindingObserver {
 
       Get.log('💾 Guardando sesión con título: "${session.taskDescription}"');
       await _databaseService.insertSession(session.toMap());
-      
+      if (!isClosed) _persistedSessionRevision.value++;
+
       // Sincronizar con Firebase (temporalmente comentado)
       // await _firebaseService.saveSession(session.toMap());
     } catch (e) {
@@ -670,11 +684,14 @@ class PomodoroController extends GetxController with WidgetsBindingObserver {
 
   // Preparar siguiente timer
   void _prepareNextTimer() {
-    final nextType = _currentTimer.value.nextType;
+    final nextType = _currentTimer.value.getNextType(
+      pomodorosUntilLongBreak: _pomodorosUntilLongBreak.value,
+    );
     final nextDuration = _currentTimer.value.getNextDuration(
       pomodoroMinutes: _pomodoroDuration.value,
       shortBreakMinutes: _shortBreakDuration.value,
       longBreakMinutes: _longBreakDuration.value,
+      pomodorosUntilLongBreak: _pomodorosUntilLongBreak.value,
     );
 
     _currentTimer.value = PomodoroTimer(
@@ -717,7 +734,7 @@ class PomodoroController extends GetxController with WidgetsBindingObserver {
     if (pomodoroDuration != null) {
       _pomodoroDuration.value = pomodoroDuration;
       _storage.pomodoroDuration = pomodoroDuration;
-      
+
       if (_currentTimer.value.type == PomodoroType.pomodoro && _currentTimer.value.isStopped) {
         updateTimerDuration(pomodoroDuration);
       }
@@ -726,11 +743,17 @@ class PomodoroController extends GetxController with WidgetsBindingObserver {
     if (shortBreakDuration != null) {
       _shortBreakDuration.value = shortBreakDuration;
       _storage.shortBreakDuration = shortBreakDuration;
+      if (_currentTimer.value.type == PomodoroType.shortBreak && _currentTimer.value.isStopped) {
+        updateTimerDuration(shortBreakDuration);
+      }
     }
     
     if (longBreakDuration != null) {
       _longBreakDuration.value = longBreakDuration;
       _storage.longBreakDuration = longBreakDuration;
+      if (_currentTimer.value.type == PomodoroType.longBreak && _currentTimer.value.isStopped) {
+        updateTimerDuration(longBreakDuration);
+      }
     }
     
     if (pomodorosUntilLongBreak != null) {

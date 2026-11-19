@@ -158,10 +158,13 @@ class PomodoroTimer {
   }
 
   // Obtener siguiente tipo de timer
-  PomodoroType get nextType {
+  PomodoroType get nextType => getNextType();
+
+  PomodoroType getNextType({int pomodorosUntilLongBreak = 4}) {
     if (type == PomodoroType.pomodoro) {
-      // Después de un Pomodoro, alternar entre descansos cortos y largos
-      return (completedPomodoros + 1) % 4 == 0 
+      // El contador del timer representa los pomodoros anteriores al actual.
+      final interval = pomodorosUntilLongBreak > 0 ? pomodorosUntilLongBreak : 4;
+      return (completedPomodoros + 1) % interval == 0
           ? PomodoroType.longBreak 
           : PomodoroType.shortBreak;
     } else {
@@ -175,8 +178,9 @@ class PomodoroTimer {
     required int pomodoroMinutes,
     required int shortBreakMinutes,
     required int longBreakMinutes,
+    int pomodorosUntilLongBreak = 4,
   }) {
-    switch (nextType) {
+    switch (getNextType(pomodorosUntilLongBreak: pomodorosUntilLongBreak)) {
       case PomodoroType.pomodoro:
         return pomodoroMinutes;
       case PomodoroType.shortBreak:

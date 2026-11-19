@@ -9,7 +9,7 @@ class DurationSettingsWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     final SettingsController controller = Get.find();
 
-    return Card(
+    return Obx(() => Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
@@ -28,7 +28,7 @@ class DurationSettingsWidget extends StatelessWidget {
             _buildDurationCard(
               context,
               title: 'POMODORO',
-              duration: controller.pomodoroDuration,
+              currentDuration: () => controller.pomodoroDuration,
               onChanged: controller.updatePomodoroDuration,
               color: Theme.of(context).colorScheme.primary,
             ),
@@ -38,7 +38,7 @@ class DurationSettingsWidget extends StatelessWidget {
             _buildDurationCard(
               context,
               title: 'RECESO',
-              duration: controller.shortBreakDuration,
+              currentDuration: () => controller.shortBreakDuration,
               onChanged: controller.updateShortBreakDuration,
               color: Theme.of(context).colorScheme.secondary,
             ),
@@ -48,23 +48,24 @@ class DurationSettingsWidget extends StatelessWidget {
             _buildDurationCard(
               context,
               title: 'DESCANSO',
-              duration: controller.longBreakDuration,
+              currentDuration: () => controller.longBreakDuration,
               onChanged: controller.updateLongBreakDuration,
               color: Theme.of(context).colorScheme.tertiary,
             ),
           ],
         ),
       ),
-    );
+    ));
   }
 
   Widget _buildDurationCard(
     BuildContext context, {
     required String title,
-    required int duration,
+    required int Function() currentDuration,
     required Function(int) onChanged,
     required Color color,
   }) {
+    final duration = currentDuration();
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -127,14 +128,20 @@ class DurationSettingsWidget extends StatelessWidget {
               _buildAdjustButton(
                 context,
                 icon: Icons.remove,
-                onTap: () => onChanged(duration - 1),
+                onTap: () {
+                  final current = currentDuration();
+                  if (current > 1) onChanged(current - 1);
+                },
                 enabled: duration > 1,
               ),
               const SizedBox(width: 8),
               _buildAdjustButton(
                 context,
                 icon: Icons.add,
-                onTap: () => onChanged(duration + 1),
+                onTap: () {
+                  final current = currentDuration();
+                  if (current < 60) onChanged(current + 1);
+                },
                 enabled: duration < 60,
               ),
             ],

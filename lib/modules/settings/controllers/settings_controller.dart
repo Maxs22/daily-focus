@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../../core/services/storage_service.dart';
 import '../../../core/theme/theme_controller.dart';
+import '../../pomodoro/controllers/pomodoro_controller.dart';
 
 class SettingsController extends GetxController {
   // Servicios - Inyección de dependencias lazy (SOLID - Dependency Inversion)
@@ -80,31 +81,31 @@ class SettingsController extends GetxController {
   // Actualizar duración de Pomodoro
   void updatePomodoroDuration(int minutes) {
     _pomodoroDuration.value = minutes;
-    _storage.pomodoroDuration = minutes;
+    Get.find<PomodoroController>().updateSettings(pomodoroDuration: minutes);
   }
 
   // Actualizar duración de receso corto
   void updateShortBreakDuration(int minutes) {
     _shortBreakDuration.value = minutes;
-    _storage.shortBreakDuration = minutes;
+    Get.find<PomodoroController>().updateSettings(shortBreakDuration: minutes);
   }
 
   // Actualizar duración de descanso largo
   void updateLongBreakDuration(int minutes) {
     _longBreakDuration.value = minutes;
-    _storage.longBreakDuration = minutes;
+    Get.find<PomodoroController>().updateSettings(longBreakDuration: minutes);
   }
 
   // Actualizar Pomodoros hasta descanso largo
   void updatePomodorosUntilLongBreak(int count) {
     _pomodorosUntilLongBreak.value = count;
-    _storage.pomodorosUntilLongBreak = count;
+    Get.find<PomodoroController>().updateSettings(pomodorosUntilLongBreak: count);
   }
 
   // Actualizar meta diaria
   void updateDailyGoal(int goal) {
     _dailyGoal.value = goal;
-    _storage.dailyGoal = goal;
+    Get.find<PomodoroController>().updateSettings(dailyGoal: goal);
   }
 
   // Actualizar color del tema
@@ -186,11 +187,11 @@ class SettingsController extends GetxController {
 
   // Restablecer configuración por defecto
   void resetToDefaults() {
-    _pomodoroDuration.value = 25;
-    _shortBreakDuration.value = 5;
-    _longBreakDuration.value = 15;
-    _pomodorosUntilLongBreak.value = 4;
-    _dailyGoal.value = 8;
+    updatePomodoroDuration(25);
+    updateShortBreakDuration(5);
+    updateLongBreakDuration(15);
+    updatePomodorosUntilLongBreak(4);
+    updateDailyGoal(8);
     _themeColor.value = '#9C27B0'; // Violeta
     _isDarkMode.value = false;
     _notificationSound.value = 'classic';
@@ -204,11 +205,6 @@ class SettingsController extends GetxController {
     _adsEnabled.value = true;
 
     // Guardar en almacenamiento
-    _storage.pomodoroDuration = _pomodoroDuration.value;
-    _storage.shortBreakDuration = _shortBreakDuration.value;
-    _storage.longBreakDuration = _longBreakDuration.value;
-    _storage.pomodorosUntilLongBreak = _pomodorosUntilLongBreak.value;
-    _storage.dailyGoal = _dailyGoal.value;
     _storage.themeColor = _themeColor.value;
     _storage.isDarkMode = _isDarkMode.value;
     _storage.notificationSound = _notificationSound.value;
@@ -251,23 +247,34 @@ class SettingsController extends GetxController {
 
   // Importar configuración
   void importSettings(Map<String, dynamic> settings) {
-    _pomodoroDuration.value = settings['pomodoroDuration'] ?? _pomodoroDuration.value;
-    _shortBreakDuration.value = settings['shortBreakDuration'] ?? _shortBreakDuration.value;
-    _longBreakDuration.value = settings['longBreakDuration'] ?? _longBreakDuration.value;
-    _pomodorosUntilLongBreak.value = settings['pomodorosUntilLongBreak'] ?? _pomodorosUntilLongBreak.value;
-    _dailyGoal.value = settings['dailyGoal'] ?? _dailyGoal.value;
+    updatePomodoroDuration(settings['pomodoroDuration'] ?? pomodoroDuration);
+    updateShortBreakDuration(settings['shortBreakDuration'] ?? shortBreakDuration);
+    updateLongBreakDuration(settings['longBreakDuration'] ?? longBreakDuration);
+    updatePomodorosUntilLongBreak(settings['pomodorosUntilLongBreak'] ?? pomodorosUntilLongBreak);
+    updateDailyGoal(settings['dailyGoal'] ?? dailyGoal);
     _themeColor.value = settings['themeColor'] ?? _themeColor.value;
     _isDarkMode.value = settings['isDarkMode'] ?? _isDarkMode.value;
     _notificationSound.value = settings['notificationSound'] ?? _notificationSound.value;
     _alarmSound.value = settings['alarmSound'] ?? _alarmSound.value;
     _vibrationEnabled.value = settings['vibrationEnabled'] ?? _vibrationEnabled.value;
-    _autoStartBreaks.value = settings['autoStartBreaks'] ?? _autoStartBreaks.value;
-    _autoStartPomodoros.value = settings['autoStartPomodoros'] ?? _autoStartPomodoros.value;
+    updateAutoStartBreaks(settings['autoStartBreaks'] ?? autoStartBreaks);
+    updateAutoStartPomodoros(settings['autoStartPomodoros'] ?? autoStartPomodoros);
     _showNotifications.value = settings['showNotifications'] ?? _showNotifications.value;
     _keepScreenOn.value = settings['keepScreenOn'] ?? _keepScreenOn.value;
     _adsEnabled.value = settings['adsEnabled'] ?? _adsEnabled.value;
 
     // Guardar en almacenamiento
-    _storage.saveData(settings);
+    // Estas preferencias ya se guardaron mediante updateSettings y sus claves reales.
+    final remainingSettings = Map<String, dynamic>.from(settings)
+      ..removeWhere((key, _) => const {
+        'pomodoroDuration',
+        'shortBreakDuration',
+        'longBreakDuration',
+        'pomodorosUntilLongBreak',
+        'dailyGoal',
+        'autoStartBreaks',
+        'autoStartPomodoros',
+      }.contains(key));
+    _storage.saveData(remainingSettings);
   }
 }
