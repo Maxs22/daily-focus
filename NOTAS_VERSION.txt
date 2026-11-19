@@ -1,123 +1,39 @@
-═══════════════════════════════════════════════════════════════
-  NOTAS DE VERSIÓN - DAILY FOCUS
-  Para Google Play Console (es-419)
-═══════════════════════════════════════════════════════════════
+NOTAS DE LA ACTUALIZACIÓN — DAILY FOCUS
+Idioma propuesto para Console: español (Latinoamérica).
+Estado interno: borrador sobre cambios implementados; sin verificación en dispositivo.
+Copiar solo el bloque público tras validar la build que se distribuirá.
 
-VERSION 1.0.0 - LANZAMIENTO INICIAL
-═══════════════════════════════════════════════════════════════
+=== INICIO: NOTAS PARA PLAY CONSOLE ===
+• Correcciones en la restauración del temporizador al volver a la app y en el registro de sesiones al cambiar de día.
+• Ajustes de duración y frecuencia de descansos conectados al temporizador.
+• Inicio automático de descansos y pomodoros según tus preferencias, con la app en primer plano.
+• Actualización de estadísticas al guardar sesiones y corrección al desvincular tareas.
+=== FIN: NOTAS PARA PLAY CONSOLE ===
 
-🎉 ¡Bienvenido a Daily Focus!
+NOTAS INTERNAS — NO PUBLICAR COMO NOTAS DE VERSIÓN
 
-Mejorá tu productividad con la técnica Pomodoro, el método más efectivo para mantener el enfoque y lograr más en menos tiempo.
+Alcance de las notas:
+- T1: restauración de intervalos vencidos sin simular ciclos posteriores, manejo del
+  ciclo de vida del timer, cambio de día y desvinculación de tareas.
+- T2: aplicación de duraciones y frecuencia del descanso largo, preferencias de inicio
+  automático y recarga de estadísticas después de persistir sesiones.
+- T3: validación de configuración de firma y manejo de errores del script de release;
+  actualización de política y pendientes de Console. No se presenta como función de usuario.
+- T4: revisión de ficha pública y mensajes; no es un rediseño de la app.
 
-✨ CARACTERÍSTICAS PRINCIPALES:
+Límites de esta revisión:
+- Los cambios anteriores se identificaron por lectura estática de código y el registro
+  de implementación. No se ejecutaron tests, análisis, builds ni comprobaciones en dispositivo.
+- No afirmar que se solucionaron todas las fallas, que las alertas siempre llegan o que
+  mejoraron el rendimiento o la batería sin evidencia de ejecución y medición.
+- No incluir sincronización, exportación, nuevo diseño o una hoja de ruta no implementada.
+- No se asigna versión 1.1 ni otro número: el responsable debe confirmar versionName y
+  versionCode de la build frente a Console. Este documento no modifica pubspec.yaml.
+- El contacto de soporte real debe ser validado por el responsable por separado; no se
+  añade un correo de ejemplo a las notas públicas.
 
-⏱️ Timer Pomodoro Personalizable
-• Ajustá la duración de trabajo y descansos según tu ritmo
-• Sesiones de 25 minutos con descansos automáticos
-• El timer continúa funcionando aunque cierres la app
-
-📊 Estadísticas Detalladas
-• Seguimiento diario, semanal y mensual de tu productividad
-• Visualizá tu progreso con gráficos intuitivos
-• Establecé metas diarias y alcanzá tus objetivos
-
-✅ Gestión de Tareas
-• Asigná pomodoros a tareas específicas
-• Marcá tareas completadas y seguí tu avance
-• Organizá tu día de forma eficiente
-
-🔔 Notificaciones Inteligentes
-• Recibí alertas al completar cada sesión
-• Recordatorios para tomar descansos
-• Funciona en segundo plano sin interrupciones
-
-🎨 Interfaz Moderna
-• Diseño minimalista y fácil de usar
-• Modo oscuro y claro
-• Animaciones suaves
-
-💪 Comenzá hoy a trabajar de forma más inteligente, no más dura.
-
-¡Descargá Daily Focus y transformá tu productividad!
-
-
-═══════════════════════════════════════════════════════════════
-
-VERSIÓN CORTA (para actualizaciones futuras):
-═══════════════════════════════════════════════════════════════
-
-🍅 Versión 1.0.0
-
-• Timer Pomodoro totalmente funcional
-• Estadísticas de productividad
-• Gestión de tareas integrada
-• Notificaciones inteligentes
-• Modo oscuro/claro
-• Primera versión pública
-
-¡Gracias por usar Daily Focus!
-
-
-═══════════════════════════════════════════════════════════════
-
-VERSIÓN MUY CORTA (límite de caracteres):
-═══════════════════════════════════════════════════════════════
-
-Primera versión de Daily Focus. Timer Pomodoro, estadísticas detalladas, gestión de tareas y notificaciones. ¡Mejorá tu productividad hoy!
-
-
-═══════════════════════════════════════════════════════════════
-
-PARA FUTURAS ACTUALIZACIONES:
-═══════════════════════════════════════════════════════════════
-
-VERSIÓN 1.1.0 - Mejoras y Correcciones
-═══════════════════════════════════════════════════════════════
-
-🔧 Mejoras:
-• Nuevo diseño de estadísticas
-• Mejoras de rendimiento
-• Optimización de batería
-
-🐛 Correcciones:
-• Corrección de notificaciones en Android 13+
-• Mejoras en la sincronización de datos
-• Correcciones menores de UI
-
-Gracias por tu feedback. ¡Seguimos mejorando!
-
-
-═══════════════════════════════════════════════════════════════
-
-CONSEJOS PARA ESCRIBIR NOTAS DE VERSIÓN:
-═══════════════════════════════════════════════════════════════
-
-✓ Usá un tono amigable y cercano
-✓ Destacá las características más importantes
-✓ Usá emojis moderadamente (mejora legibilidad)
-✓ Mencioná correcciones de bugs si existen
-✓ Agradecé a los usuarios por su feedback
-✓ Mantené un máximo de 500 caracteres para móvil
-✓ Usá español neutro latinoamericano (vos/tú)
-
-✗ No uses jerga técnica innecesaria
-✗ No copies descripciones genéricas
-✗ No mientas sobre características que no tiene
-✗ No prometas funciones futuras sin confirmar
-
-
-═══════════════════════════════════════════════════════════════
-
-DÓNDE PEGAR ESTAS NOTAS:
-═══════════════════════════════════════════════════════════════
-
-Google Play Console → Tu App → Versión → "Notas de la versión"
-
-1. Selecciona idioma: Español (Latinoamérica)
-2. Pega la versión que prefieras (corta, media o larga)
-3. Máximo 500 caracteres recomendado
-4. Guarda los cambios
-
-
-═══════════════════════════════════════════════════════════════
+Antes de cargar:
+1. Contrastar el bloque público con los cambios incluidos en el artefacto autorizado.
+2. Verificar su funcionamiento en dispositivo cuando se autorice esa validación.
+3. Confirmar idioma y límite de notas en Console; este bloque se mantiene bajo 500 caracteres.
+4. Resolver los pendientes de docs/play-console-release.md. Estas notas no autorizan publicar.

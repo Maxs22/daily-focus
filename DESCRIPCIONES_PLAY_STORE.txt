@@ -1,210 +1,74 @@
-═══════════════════════════════════════════════════════════════
-  DESCRIPCIONES PARA GOOGLE PLAY STORE - Daily Focus
-═══════════════════════════════════════════════════════════════
+FICHA DE GOOGLE PLAY — DAILY FOCUS
+Idioma propuesto: español (Latinoamérica).
+Estado interno: borrador editorial basado en lectura de código, no en pruebas de uso.
+Copiar únicamente el contenido de cada campo entre los marcadores correspondientes.
+Los títulos de campo y las notas internas no forman parte de la ficha pública.
 
-📱 NOMBRE DE LA APP:
-═══════════════════════════════════════════════════════════════
-Daily Focus - Pomodoro Timer
+=== INICIO: TÍTULO ===
+Daily Focus: Pomodoro
+=== FIN: TÍTULO ===
 
+=== INICIO: DESCRIPCIÓN CORTA ===
+Pomodoro para estudiar y trabajar. Organiza tus tareas y descansos.
+=== FIN: DESCRIPCIÓN CORTA ===
 
-📝 DESCRIPCIÓN CORTA (80 caracteres máximo):
-═══════════════════════════════════════════════════════════════
-Mejora tu productividad con técnica Pomodoro. Timer y estadísticas.
+=== INICIO: DESCRIPCIÓN COMPLETA ===
+Organiza tus sesiones de estudio y trabajo con Daily Focus, un temporizador Pomodoro para alternar tiempo de enfoque y descansos. Ponle nombre a una tarea, elige la duración y empieza con un bloque de trabajo a la vez.
 
+UN RITMO PARA ESTUDIAR O TRABAJAR
+Prepara un examen, avanza en una lectura o dedica un intervalo a un proyecto. El temporizador separa el trabajo de las pausas para que puedas planificar cuándo concentrarte y cuándo descansar.
 
-📄 DESCRIPCIÓN COMPLETA:
-═══════════════════════════════════════════════════════════════
+AJUSTA TUS INTERVALOS
+• Comienza con sesiones de 25 minutos, descansos cortos de 5 y largos de 15.
+• Cambia la duración del trabajo y de ambos tipos de descanso según tu rutina.
+• Elige cuántos pomodoros completar antes del descanso largo.
+• Inicia o pausa el temporizador desde la pantalla principal.
+• Activa por separado el inicio automático de descansos y de pomodoros con la app en primer plano, o conserva el inicio manual.
 
-🍅 Daily Focus - Tu Compañero de Productividad Definitivo
+DA CONTEXTO A CADA SESIÓN
+Crea una tarea con una estimación de pomodoros y úsala durante tus sesiones. Consulta los pomodoros acumulados y marca la tarea como completada cuando termines. Así puedes relacionar el tiempo dedicado con lo que estás estudiando o haciendo.
 
-Transforma tu forma de trabajar con la técnica Pomodoro, el método probado por millones de profesionales, estudiantes y freelancers en todo el mundo.
+REVISA EL TIEMPO REGISTRADO
+Consulta el resumen de hoy con pomodoros completados y minutos de trabajo. Revisa la distribución del tiempo por tarea y las sesiones recientes. Establece una meta diaria de pomodoros y consulta tu avance desde la pantalla principal.
 
-✨ CARACTERÍSTICAS PRINCIPALES:
+PERSONALIZA TU ENTORNO
+Elige modo claro u oscuro y ajusta las preferencias de sonido, vibración y notificaciones. Las alertas de fin de intervalo dependen de los permisos y de las restricciones del sistema del dispositivo.
 
-⏱️ Timer Pomodoro Totalmente Personalizable
-• Sesiones de trabajo de 25 minutos (ajustables a tu ritmo)
-• Descansos cortos (5 min) y largos (15 min) automáticos
-• Notificaciones y alertas al completar cada sesión
-• Continúa funcionando en segundo plano
-• Sonidos y vibraciones configurables
+CÓMO EMPEZAR
+1. Elige una tarea de estudio o trabajo, o inicia una sesión sin tarea.
+2. Ajusta el tiempo de enfoque y los descansos en Configuración.
+3. Inicia el Pomodoro y dedica ese intervalo a tu actividad.
+4. Alterna trabajo y pausas; después consulta tu resumen del día.
 
-📊 Estadísticas y Progreso Detallados
-• Seguimiento diario, semanal y mensual de tu productividad
-• Visualiza tu progreso con gráficos intuitivos
-• Establece metas diarias personalizadas
-• Historial completo de todas tus sesiones
-• Tiempo total de enfoque registrado
+Daily Focus incluye anuncios de Google AdMob.
+=== FIN: DESCRIPCIÓN COMPLETA ===
 
-✅ Gestión Inteligente de Tareas
-• Asigna pomodoros a tareas específicas
-• Marca tareas como completadas al terminar
-• Estima el tiempo necesario para cada proyecto
-• Organiza tu día de forma eficiente
+NOTAS INTERNAS — NO COPIAR EN LA FICHA
 
-🎨 Diseño Moderno y Minimalista
-• Interfaz limpia y fácil de usar
-• Modo oscuro y claro adaptables
-• Animaciones suaves y fluidas
-• Experiencia de usuario premium
-• Diseño material moderno
+Límites editoriales:
+- Título: máximo 30 caracteres; descripción corta: máximo 80.
+- Descripción completa: máximo 4000 caracteres. Contar solo el campo, incluidos espacios
+  y saltos de línea internos; no incluir marcadores ni salto final.
+- Posicionamiento: Pomodoro para estudio y trabajo, tareas y descansos configurables.
+  Los términos están integrados en frases; no añadir listas de keywords ni hashtags.
+- No prometer posición en búsquedas, porcentajes de mejora, resultados de salud,
+  cifras de usuarios, testimonios sin evidencia ni ausencia de errores.
+- No anunciar sincronización en la nube, exportación o estadísticas semanales/mensuales:
+  la ficha se limita a funciones conectadas a la interfaz actual.
+- No afirmar privacidad total, ausencia de terceros ni funcionamiento infalible en
+  segundo plano. La app integra AdMob; revisar declaraciones de datos y consentimiento.
 
-🔔 Notificaciones Inteligentes
-• Alertas precisas al completar pomodoros
-• Recordatorios de descansos para evitar burnout
-• Funciona aunque cierres la app o bloquees la pantalla
-• Notificaciones personalizables
+Prerrequisitos del responsable antes de publicar:
+- Definir y validar el contacto público de soporte en Console. No se incluye un email
+  de ejemplo ni se inventa un canal de atención en el texto público.
+- Confirmar política publicada y accesible, anuncios, público, regiones y clasificación.
+  No asumir disponibilidad global ni aptitud para todas las edades desde esta ficha.
+- Verificar en dispositivo duraciones, tareas, estadísticas, alertas y preferencias.
+  El inicio automático y los descansos configurables tienen implementación en T2;
+  esto no equivale a validación de su funcionamiento en ejecución.
+- Capturar pantallas de la build que se distribuirá, sin maquetas de funciones futuras.
+- Usar NOTAS_VERSION.txt para las notas de esta actualización; no inferir versión nueva
+  ni lanzamiento inicial a partir de estos textos.
+- Resolver los pendientes de docs/play-console-release.md antes de decidir la carga.
 
-🎯 ¿POR QUÉ LA TÉCNICA POMODORO?
-
-La técnica Pomodoro es un método de gestión del tiempo desarrollado por Francesco Cirillo que te ayuda a:
-
-• Mantener el enfoque total en una sola tarea
-• Evitar distracciones digitales y procrastinación
-• Tomar descansos regulares para mantener la energía
-• Mejorar significativamente la gestión de tu tiempo
-• Aumentar tu productividad hasta un 40%
-• Combatir el agotamiento mental
-
-📱 PERFECTO PARA:
-
-• Estudiantes que preparan exámenes
-• Desarrolladores y programadores
-• Diseñadores creativos
-• Escritores y creadores de contenido
-• Freelancers que trabajan desde casa
-• Profesionales que buscan optimizar su tiempo
-• Cualquier persona que quiera ser más productiva
-
-🔥 BENEFICIOS COMPROBADOS:
-
-✓ Mejora tu concentración y enfoque
-✓ Reduce la fatiga mental
-✓ Aumenta tu productividad diaria
-✓ Crea hábitos de trabajo saludables
-✓ Elimina la procrastinación
-✓ Mejora el balance trabajo-descanso
-
-🆓 COMPLETAMENTE GRATIS
-
-Daily Focus es totalmente gratuito. Sin suscripciones, sin pagos ocultos. Mejora tu productividad sin barreras.
-
-🔒 TU PRIVACIDAD ES NUESTRA PRIORIDAD
-
-• Todos tus datos se almacenan localmente en tu dispositivo
-• No compartimos tu información con terceros
-• Sin registro ni cuenta necesaria
-• Privacidad total garantizada
-
-🌟 ¿POR QUÉ ELEGIR DAILY FOCUS?
-
-A diferencia de otras apps de Pomodoro, Daily Focus ofrece:
-• Interfaz moderna y atractiva
-• Estadísticas detalladas y útiles
-• Funciona perfectamente en segundo plano
-• Notificaciones confiables que nunca fallan
-• Totalmente en español
-• Optimizada para el máximo rendimiento
-• Sin bugs ni crashes
-
-💡 CÓMO FUNCIONA:
-
-1. Elige la tarea en la que vas a trabajar
-2. Inicia el timer de 25 minutos
-3. Trabaja con enfoque total hasta que suene
-4. Toma un descanso corto de 5 minutos
-5. Después de 4 pomodoros, toma un descanso largo de 15 minutos
-6. Repite y observa cómo tu productividad se dispara
-
-📈 RESULTADOS REALES:
-
-"Desde que uso Daily Focus, mi productividad aumentó significativamente. Las estadísticas me motivan a seguir mejorando cada día."
-
-"Perfecta para estudiar. Los descansos programados me ayudan a mantenerme fresco y concentrado."
-
-"Como freelancer, esta app cambió mi forma de trabajar. Ahora completo más proyectos en menos tiempo."
-
-💬 CONTÁCTANOS:
-
-¿Preguntas, sugerencias o encontraste algún problema? Nos encantaría escucharte.
-Email: [TU-EMAIL@ejemplo.com]
-
-🚀 DESCARGA DAILY FOCUS AHORA
-
-Únete a miles de personas que ya mejoraron su productividad con Daily Focus. Comienza a trabajar de forma más inteligente, no más dura.
-
-#Pomodoro #Productividad #TimeManagement #Focus #Concentración #EstudioEficiente #TrabajoRemoto #GestiónDelTiempo
-
-
-═══════════════════════════════════════════════════════════════
-  INFORMACIÓN ADICIONAL PARA PLAY CONSOLE
-═══════════════════════════════════════════════════════════════
-
-CATEGORÍA:
-- Productividad
-
-ETIQUETAS/KEYWORDS:
-- pomodoro
-- timer
-- productividad
-- concentración
-- enfoque
-- gestión del tiempo
-- técnica pomodoro
-- trabajo enfocado
-- estudio
-- temporizador
-
-CLASIFICACIÓN DE CONTENIDO:
-- Público: Todas las edades
-- Sin contenido violento
-- Sin contenido para adultos
-- Sin elementos interactivos sociales
-
-PRECIO:
-- Gratis (con anuncios)
-
-COMPRAS DENTRO DE LA APP:
-- Ninguna (si no tienes IAPs)
-- O describe tus compras premium si las tienes
-
-DISPONIBILIDAD:
-- Todos los países (recomendado)
-- O elige países específicos
-
-NOTAS DE LA VERSIÓN (para primera release):
-═══════════════════════════════════════════════════════════════
-
-🎉 Versión 1.0.0 - Lanzamiento Inicial
-
-¡Bienvenido a Daily Focus!
-
-✨ Características incluidas:
-• Timer Pomodoro totalmente funcional
-• Estadísticas detalladas de productividad
-• Gestión de tareas integrada
-• Notificaciones inteligentes
-• Modo oscuro y claro
-• Configuración personalizable
-• Interfaz moderna y minimalista
-
-Esta es nuestra primera versión pública. Estamos trabajando constantemente en mejoras y nuevas funcionalidades.
-
-¿Encontraste algún problema o tienes sugerencias? Contáctanos en [tu-email@ejemplo.com]
-
-¡Gracias por usar Daily Focus! 🍅
-
-
-═══════════════════════════════════════════════════════════════
-  PRÓXIMOS PASOS
-═══════════════════════════════════════════════════════════════
-
-1. Copia la descripción corta y completa
-2. Pégalas en Google Play Console
-3. Reemplaza [TU-EMAIL@ejemplo.com] con tu email real
-4. Toma screenshots de la app (mínimo 2, recomendado 4-6)
-5. Sube el archivo .aab compilado
-6. Completa el formulario de clasificación de contenido
-7. Agrega tu política de privacidad (URL)
-8. ¡Envía a revisión!
-
-═══════════════════════════════════════════════════════════════
+Guía de capturas y medición propuesta: docs/aso-google-play.md.
