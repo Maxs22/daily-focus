@@ -1,14 +1,21 @@
 # 📋 Checklist para Publicar en Google Play Store
 
-## ✅ Configuración Técnica (COMPLETADO)
+## Estado: preparación pendiente, no autorización para publicar
 
-- [x] Keystore de producción creado
-- [x] Ofuscación ProGuard configurada
-- [x] Firma de app configurada
-- [x] Build scripts listos
-- [x] .gitignore configurado
-- [x] Package ID único: `com.dailyfocus.app.daily_focus`
-- [x] AdMob ID configurado
+Solo se realizó revisión estática: no se ejecutaron tests, análisis, scripts ni builds.
+La lista de bloqueo y verificación manual está en [docs/play-console-release.md](docs/play-console-release.md).
+
+- [x] Ofuscación ProGuard configurada en Gradle (sin verificar el artefacto)
+- [x] Release exige firma propia sin fallback a debug; debug no exige credenciales release
+- [x] Script conserva `-type apk|appbundle|both`, `-clean` y `-analyze` (solo tamaño del APK)
+- [ ] Validar firma, certificado de carga y versión contra la aplicación existente en Play
+- [ ] Verificar el SDK efectivo y requisitos vigentes de Google Play
+- [ ] Resolver consentimiento/publicidad y completar declaraciones manuales de Console
+- [ ] Publicar política revisada y comprobar URL/contacto reales
+- [ ] Verificar artefacto y comportamiento en dispositivo cuando se autorice
+
+Application ID configurado: `com.dailyfocus.app.daily_focus`. Su coincidencia con la app
+existente y la configuración efectiva de AdMob deben comprobarse antes de subir.
 
 ---
 
@@ -92,25 +99,17 @@ flutter pub run flutter_launcher_icons
 
 ### 4. 🔒 POLÍTICA DE PRIVACIDAD (OBLIGATORIO)
 
-Google requiere una URL con tu política de privacidad si:
-- Solicitas permisos sensibles ✅ (tienes varios)
-- Usas anuncios ✅ (AdMob)
-- Recopilas datos de usuario ✅ (estadísticas locales)
+**Fuente revisada:** `index.html` (español). Publicarla no se ha verificado.
 
-**Opciones:**
-1. Crear página web con la política
-2. Usar GitHub Pages (gratis)
-3. Usar generadores: [Privacy Policy Generator](https://www.privacypolicygenerator.info/)
+- [ ] Publicar la página con fecha de vigencia y contacto público real; comprobar acceso sin login.
+- [ ] Usar la misma URL pública en Console y donde corresponda dentro de la app.
+- [ ] No declarar «sin recopilación» por almacenar sesiones localmente: AdMob puede transmitir datos a Google.
+- [ ] Revisar Data safety con la versión/configuración efectiva del SDK; no copiar respuestas genéricas.
+- [ ] Resolver el flujo de consentimiento ausente y el público/regiones antes de publicar.
 
-**Tu app usa:**
-- Notificaciones
-- Almacenamiento local
-- AdMob (recopila datos de publicidad)
-- Permisos de alarmas, vibraciones, etc.
-
-**Ubicación sugerida:**
-- `docs/privacy-policy.md` → convertir a HTML
-- Subir a: GitHub Pages, tu sitio web, Google Sites, etc.
+SQLite/GetStorage no tienen cifrado propio implementado. No hay sincronización Firebase,
+exportación de estadísticas ni borrado integral desde la interfaz. Restablecer configuración
+no borra las sesiones. No hay exclusión de anuncios personalizados conectada a la interfaz.
 
 ---
 
@@ -180,7 +179,7 @@ Daily Focus es completamente gratuito. Mejora tu productividad sin barreras.
 
 📝 Tu Privacidad Es Importante
 
-Todos tus datos se almacenan localmente en tu dispositivo. No vendemos ni compartimos tu información personal.
+Las sesiones, tareas y preferencias se guardan localmente. La app incluye publicidad de Google AdMob, que puede transmitir datos a Google. Consulta la política de privacidad publicada para más información.
 
 💬 Contáctanos
 
@@ -198,9 +197,9 @@ Descarga Daily Focus ahora y comienza a trabajar de forma más inteligente, no m
 
 **Categoría sugerida:** Productividad
 
-**Clasificación de contenido:**
-- Público: Todas las edades
-- Sin violencia, sin contenido para adultos
+**Clasificación de contenido y público:** pendientes de evaluación humana.
+No seleccionar «todas las edades» ni respuestas del cuestionario sin revisar anuncios,
+público objetivo, regiones y requisitos de consentimiento. Ver la guía de lanzamiento.
 
 **Precio:** Gratis (con anuncios)
 
@@ -210,7 +209,7 @@ Descarga Daily Focus ahora y comienza a trabajar de forma más inteligente, no m
 
 Antes de publicar, probar en:
 - [ ] Dispositivo físico real
-- [ ] Android 8+ (mínimo soportado)
+- [ ] Versión mínima Android efectiva de la build (no asumir Android 8+)
 - [ ] Diferentes tamaños de pantalla
 - [ ] Modo oscuro y claro
 - [ ] Notificaciones funcionan
@@ -238,7 +237,15 @@ cd C:\Users\Maxim\Desktop\MaxsDev\daily_focus
 .\scripts\build_release.ps1
 ```
 
-Esto genera: `build/app/outputs/bundle/release/app-release.aab`
+Solo cuando se autorice compilar y el comando termine correctamente, la salida esperada es
+`build/app/outputs/bundle/release/app-release.aab`. No se ha generado en esta revisión.
+
+El script rechaza la ausencia de `android/key.properties` antes de ejecutar herramientas.
+Gradle valida propiedades no vacías y existencia del keystore antes de `clean`/`pub get`;
+requiere un entorno Java/Android/Flutter ya configurado. La validez de contraseñas y
+certificado se verifica al firmar, no con la comprobación de presencia.
+Los fallos nativos detienen el script con salida 1, sin anunciar éxito ni usar un AAB anterior.
+`-analyze` solo añade `--analyze-size` al APK; no ejecuta `flutter analyze`.
 
 ### Paso 2: Crear App en Play Console
 
@@ -284,7 +291,7 @@ Esto genera: `build/app/outputs/bundle/release/app-release.aab`
 ### Paso 6: Testing
 
 1. Testing interno: invitar testers
-2. Probar la app durante al menos 14 días
+2. Comprobar en Console los requisitos de pruebas aplicables a esta cuenta; no asumir un plazo universal
 3. Corregir bugs encontrados
 
 ### Paso 7: Producción
@@ -292,22 +299,15 @@ Esto genera: `build/app/outputs/bundle/release/app-release.aab`
 1. Crear versión de producción
 2. Elegir países/regiones
 3. Enviar a revisión
-4. Esperar aprobación (1-7 días)
+4. Esperar la decisión de Google; no hay plazo de aprobación garantizado
 
 ---
 
-## ⏱️ TIEMPO ESTIMADO
+## Bloqueo de publicación
 
-- ✅ Configuración técnica: **COMPLETADO**
-- ⏳ Crear iconos: **30 minutos**
-- ⏳ Tomar screenshots: **1 hora**
-- ⏳ Escribir textos: **1 hora**
-- ⏳ Política de privacidad: **1-2 horas**
-- ⏳ Configurar Play Console: **2 horas**
-- ⏳ Testing y correcciones: **1-2 días**
-- ⏳ Revisión de Google: **1-7 días**
-
-**TOTAL: ~1 semana**
+No hay fecha de lanzamiento comprometida ni preparación técnica certificada.
+Resolver los pendientes de [la guía de lanzamiento](docs/play-console-release.md),
+incluida la revisión de documentación de firma expuesta, antes de una subida manual.
 
 ---
 
@@ -324,15 +324,15 @@ Para la ficha de la tienda, necesitarás:
 ## 🎯 PRIORIDAD DE TAREAS
 
 ### Alta Prioridad (Hacer Ahora):
-1. ✅ Configurar nombre de app más amigable
-2. ✅ Generar iconos del launcher
-3. ✅ Crear política de privacidad
-4. ✅ Tomar screenshots
+1. [ ] Revisar nombre de app
+2. [ ] Verificar iconos del launcher
+3. [ ] Publicar y verificar política de privacidad
+4. [ ] Tomar screenshots reales
 
 ### Media Prioridad (Antes de Publicar):
-5. ✅ Escribir descripciones
-6. ✅ Testing exhaustivo
-7. ✅ Crear cuenta Play Console
+5. [ ] Revisar descripciones contra funciones reales (borrador, no listo para copiar)
+6. [ ] Verificación funcional pendiente de autorización
+7. [ ] Confirmar acceso y requisitos de la cuenta Play Console
 
 ### Baja Prioridad (Post-Lanzamiento):
 8. ⏳ Feature graphic profesional

@@ -8,12 +8,45 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
-// Cargar configuración de firma desde key.properties
+// La firma release es obligatoria; debug no depende de estas credenciales.
 val keystorePropertiesFile = rootProject.file("key.properties")
 val keystoreProperties = Properties()
+val signingPropertiesLoaded = runCatching {
+    if (keystorePropertiesFile.isFile) {
+        FileInputStream(keystorePropertiesFile).use { keystoreProperties.load(it) }
+    }
+}.isSuccess
+val requiredSigningKeys = listOf("storeFile", "storePassword", "keyAlias", "keyPassword")
+val missingSigningKeys = requiredSigningKeys.filter {
+    keystoreProperties.getProperty(it).isNullOrBlank()
+}
+val releaseStoreFile = keystoreProperties.getProperty("storeFile")
+    ?.takeIf { it.isNotBlank() }
+    ?.let { runCatching { file(it) }.getOrNull() }
 
-if (keystorePropertiesFile.exists()) {
-    keystoreProperties.load(FileInputStream(keystorePropertiesFile))
+val validateReleaseSigning = tasks.register("validateReleaseSigning") {
+    group = "verification"
+    description = "Verifica la configuración de firma release sin mostrar credenciales."
+    doLast {
+        if (!keystorePropertiesFile.isFile || !signingPropertiesLoaded) {
+            throw GradleException(
+                "Firma release no disponible. Configura un android/key.properties legible " +
+                    "con storeFile, storePassword, keyAlias y keyPassword. No uses claves debug."
+            )
+        }
+        if (missingSigningKeys.isNotEmpty()) {
+            throw GradleException(
+                "Firma release incompleta. Completa las propiedades no vacías: " +
+                    missingSigningKeys.joinToString(", ") + ". No publiques sus valores."
+            )
+        }
+        if (releaseStoreFile?.isFile != true) {
+            throw GradleException(
+                "Keystore release no disponible. Revisa storeFile en android/key.properties; " +
+                    "las rutas relativas se resuelven desde android/app."
+            )
+        }
+    }
 }
 
 android {
@@ -45,11 +78,11 @@ android {
     // Configuración de firma
     signingConfigs {
         create("release") {
-            if (keystorePropertiesFile.exists()) {
-                keyAlias = keystoreProperties["keyAlias"] as String
-                keyPassword = keystoreProperties["keyPassword"] as String
-                storeFile = file(keystoreProperties["storeFile"] as String)
-                storePassword = keystoreProperties["storePassword"] as String
+            if (signingPropertiesLoaded && missingSigningKeys.isEmpty() && releaseStoreFile != null) {
+                keyAlias = keystoreProperties.getProperty("keyAlias")
+                keyPassword = keystoreProperties.getProperty("keyPassword")
+                storeFile = releaseStoreFile
+                storePassword = keystoreProperties.getProperty("storePassword")
             }
         }
     }
@@ -73,13 +106,17 @@ android {
                 "proguard-rules.pro"
             )
             
-            // Usar configuración de firma si existe, sino debug
-            signingConfig = if (keystorePropertiesFile.exists()) {
-                signingConfigs.getByName("release")
-            } else {
-                signingConfigs.getByName("debug")
-            }
+            // Nunca generar una release firmada con la clave debug como fallback.
+            signingConfig = signingConfigs.getByName("release")
         }
+    }
+}
+
+// También cubre invocaciones directas de assemble/bundle/package release.
+// No se conecta a tareas debug, de IDE ni de configuración general.
+tasks.configureEach {
+    if (name.contains("release", ignoreCase = true) && name != "validateReleaseSigning") {
+        dependsOn(validateReleaseSigning)
     }
 }
 
