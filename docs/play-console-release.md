@@ -1,7 +1,8 @@
 # Google Play: pendientes antes de subir Daily Focus
 
-**No publicar todavía.** Esta revisión es estática: no se ejecutaron tests, análisis,
-Gradle, scripts ni builds. No hay AAB nuevo verificado ni garantía de cumplimiento.
+**No publicar todavía.** Esta revisión editorial es estática: no ejecuta tests, análisis,
+Gradle, scripts ni builds. La build candidata se gestiona por separado; aquí no se acredita
+un AAB nuevo verificado ni garantía de cumplimiento.
 La decisión de lanzamiento y las respuestas de Console corresponden al responsable humano.
 
 ## Ruta de revisión
@@ -63,19 +64,31 @@ Un mensaje de build correcto no equivale a autorización para publicar.
 | SyncService en modo local | No prometer sincronización, análisis o push mediante Firebase |
 | Restablecimiento de preferencias | No describirlo como borrado de sesiones/tareas |
 | Sin exportación de estadísticas ni borrado integral conectados a la interfaz | No prometer esas funciones |
-| AdMob inicializado y solicitudes de banners/intersticiales | Puede haber recopilación/transmisión a Google; no declarar «solo datos anónimos/agregados» |
-| Sin flujo de consentimiento ni exclusión de anuncios personalizados en la interfaz | Requisito pendiente, no consentimiento implícito ni cumplimiento demostrado |
+| Banner solo al consultar Estadísticas; sin banners en temporizador/Configuración ni intersticiales | Puede haber recopilación/transmisión a Google; no declarar «solo datos anónimos/agregados» |
+| Actualización UMP y formulario si corresponde antes de solicitudes; puerta `canRequestAds` | Un fallo inicial de red/consentimiento bloquea anuncios; no demuestra cumplimiento ni que todos los rechazos impidan anuncios limitados |
+| Opciones de privacidad en Configuración si UMP las requiere | Verificar su presencia y efecto en la build con mensajes publicados; no prometer un opt-out universal |
+| Sin nuevas métricas de adquisición o retención | No confundir estadísticas locales con analítica implementada |
 
-- [ ] Inventariar versión efectiva de Google Mobile Ads y configuración de anuncios,
-  incluidos identificadores efectivos por entorno, sin abrir ni divulgar archivos secretos.
+- [ ] Inventariar versión efectiva de Google Mobile Ads y configuración de anuncios.
+  El responsable debe verificar en AdMob/Console que la cuenta, los IDs de producción
+  existentes y la app nativa coincidan. No inventar IDs, abrir archivos secretos ni
+  copiar identificadores o credenciales a documentación/logs.
 - [ ] Consultar documentación vigente del SDK y de Google para determinar datos tratados,
   finalidades, transmisión, conservación y controles. No inventar categorías exactas.
 - [ ] Completar **Data safety** manualmente según la build distribuida y sus terceros.
   No deducir respuestas de los datos locales ni copiar cuestionarios existentes sin revisión.
 - [ ] Definir público objetivo y regiones; revisar clasificación de contenido, publicidad,
   menores y requisitos de consentimiento aplicables. No asumir «todas las edades».
-- [ ] Resolver el flujo de consentimiento necesario antes de la carga de anuncios y la
-  distribución. Esta tarea no añade un SDK ni un flujo; documentarlo no resuelve el requisito.
+- [ ] Configurar y publicar los mensajes UMP necesarios en AdMob, con política pública
+  y contacto reales, para el público y las regiones elegidos. El flujo implementado no
+  sustituye esta configuración ni acredita elegibilidad publicitaria o cumplimiento legal.
+- [ ] Verificar en la build actualización/formulario UMP antes de solicitudes, fallo
+  inicial de red/consentimiento sin anuncios, puerta `canRequestAds` y reapertura de
+  opciones de privacidad cuando el SDK la requiera. Rechazar personalización puede
+  permitir anuncios limitados; no prometer que todo rechazo elimina todos los anuncios.
+- [ ] Usar solo anuncios de prueba para comprobaciones; no interactuar con anuncios de
+  producción. Confirmar banner únicamente en Estadísticas y ausencia de intersticiales.
+  No se han demostrado ingresos ni disponibilidad de inventario.
 
 ## Política y ficha pública
 
@@ -85,8 +98,10 @@ Un mensaje de build correcto no equivale a autorización para publicar.
   app remitan a la versión correcta donde corresponda. Un HTML local no prueba publicación.
 - [ ] Corregir cualquier diferencia entre política, comportamiento efectivo, anuncios y
   declaraciones. No prometer exportación, borrado total, cifrado ni opt-out inexistentes.
-- [ ] Validar textos, capturas y assets contra funciones reales. El checklist de tienda
-  conserva borradores que aún requieren revisión; no copiar afirmaciones sin comprobarlas.
+- [ ] Validar textos, capturas y assets contra funciones reales. Las capturas reales
+  solicitadas del emulador en `assets/play-store/screenshots/` siguen pendientes hasta
+  su entrega; no sustituirlas por maquetas ni asumir existencia. Usar la ficha aceptada
+  de `DESCRIPCIONES_PLAY_STORE.txt`, sin garantías de ranking ni ingresos.
 - [ ] Una vez autorizada la verificación funcional, comprobar firma, arranque, temporizador,
   notificaciones, persistencia y anuncios en dispositivo, además de requisitos de pruebas
   específicos de la cuenta. No se realizó esa verificación ni se subió nada en esta tarea.

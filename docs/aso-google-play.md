@@ -22,6 +22,8 @@ son borradores para aprobación del responsable, no evidencia de preparación pa
 
 Usar pantallas de la app real, texto legible y tareas de demostración sin datos
 personales. Los rótulos propuestos son mensajes editoriales, no nuevas pantallas.
+Las capturas reales solicitadas del emulador están pendientes de entrega en
+`assets/play-store/screenshots/`; esta revisión no afirma que existan archivos allí.
 No se generaron capturas ni se comprobó su apariencia en esta tarea.
 
 | Orden | Mensaje propuesto | Contenido que debe verse |
@@ -47,7 +49,8 @@ vigentes de Play antes de cargar los archivos.
 | Inicio automático opcional | Preferencias de `SettingsController` y `_completeTimer` | Solo en primer plano; no prometer ciclos continuos con la app cerrada |
 | Tareas y meta diaria | `PomodoroController.createTask`, `completeCurrentTask` y `dailyGoalProgress` | No afirmar que mejora la productividad en un porcentaje |
 | Resumen de hoy y sesiones recientes | `StatisticsController` y `StatisticsScreen` | No anunciar un panel semanal/mensual ni historial ilimitado |
-| Incluye anuncios | `AdsService` y banners en las pantallas actuales | No prometer ausencia de publicidad o privacidad absoluta |
+| Banner solo en Estadísticas, sin intersticiales | `AdsService` y `StatisticsScreen`; sin banners en temporizador o Configuración | Pendiente de verificar en la build; no prometer disponibilidad de anuncios ni ingresos |
+| Consentimiento antes de solicitudes | Actualización/formulario UMP y puerta `canRequestAds`; opciones de privacidad en Configuración si el SDK las requiere | Un fallo inicial de red/consentimiento bloquea anuncios; rechazar personalización puede permitir anuncios limitados |
 
 El diagnóstico previo y [la revisión de release](play-console-release.md) también
 identifican sincronización local, exportación no conectada y pendientes de datos y
@@ -88,7 +91,10 @@ Para una comparación futura:
 
 - [ ] Aprobar título, descripción corta y completa, sin copiar notas internas.
 - [ ] Confirmar contacto público real de soporte y política accesible; no usar ejemplos.
-- [ ] Revisar publicidad, consentimiento, público y Data safety según la build efectiva.
+- [ ] Configurar y publicar mensajes UMP en AdMob, verificar política/contacto públicos,
+      publicidad, consentimiento, público y Data safety según la build efectiva.
+- [ ] Confirmar cuenta, IDs de producción existentes y app nativa en AdMob/Console sin
+      copiar identificadores ni credenciales; la integración no certifica cumplimiento.
 - [ ] Validar el comportamiento descrito y preparar capturas reales sin funciones futuras.
 - [ ] Revisar [NOTAS_VERSION.txt](../NOTAS_VERSION.txt) contra los cambios del artefacto,
       sin asignar aquí una versión ni publicar automáticamente.

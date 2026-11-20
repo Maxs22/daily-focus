@@ -2,7 +2,8 @@
 
 ## Estado: preparación pendiente, no autorización para publicar
 
-Solo se realizó revisión estática: no se ejecutaron tests, análisis, scripts ni builds.
+Esta revisión editorial es estática; la build candidata se gestiona por separado y no
+se da por validada aquí. El smoke previo no acredita la publicidad nueva.
 La lista de bloqueo y verificación manual está en [docs/play-console-release.md](docs/play-console-release.md).
 
 - [x] Ofuscación ProGuard configurada en Gradle (sin verificar el artefacto)
@@ -10,12 +11,18 @@ La lista de bloqueo y verificación manual está en [docs/play-console-release.m
 - [x] Script conserva `-type apk|appbundle|both`, `-clean` y `-analyze` (solo tamaño del APK)
 - [ ] Validar firma, certificado de carga y versión contra la aplicación existente en Play
 - [ ] Verificar el SDK efectivo y requisitos vigentes de Google Play
-- [ ] Resolver consentimiento/publicidad y completar declaraciones manuales de Console
+- [ ] Configurar/publicar mensajes UMP en AdMob y completar declaraciones manuales de Console
+- [ ] Verificar banner solo en Estadísticas, sin banners en temporizador/Configuración ni intersticiales
+- [ ] Verificar actualización/formulario UMP antes de solicitudes y puerta `canRequestAds`
+- [ ] Verificar fallo inicial de red/consentimiento sin anuncios y opciones de privacidad
+      en Configuración cuando el SDK las requiera
 - [ ] Publicar política revisada y comprobar URL/contacto reales
 - [ ] Verificar artefacto y comportamiento en dispositivo cuando se autorice
 
 Application ID configurado: `com.dailyfocus.app.daily_focus`. Su coincidencia con la app
 existente y la configuración efectiva de AdMob deben comprobarse antes de subir.
+El responsable debe confirmar cuenta, IDs de producción existentes y app nativa en
+AdMob/Console sin copiar identificadores ni credenciales. No se acreditan ingresos.
 
 ---
 
@@ -76,10 +83,11 @@ flutter pub run flutter_launcher_icons
 4. Onboarding o tutorial
 5. Lista de tareas completadas
 
-**Cómo obtenerlos:**
-- Usa un emulador o dispositivo físico
-- Captura con las funcionalidades principales
-- Edita con texto descriptivo (opcional pero recomendado)
+**Entrega solicitada, aún pendiente:** capturas reales del emulador en
+`assets/play-store/screenshots/`. No se afirma que los archivos ya existan.
+Usar la build candidata, datos de demostración sin información personal y solo anuncios
+de prueba; no interactuar con publicidad de producción. Seguir la selección de pantallas
+de [docs/aso-google-play.md](docs/aso-google-play.md), sin maquetas de funciones futuras.
 
 ---
 
@@ -105,91 +113,29 @@ flutter pub run flutter_launcher_icons
 - [ ] Usar la misma URL pública en Console y donde corresponda dentro de la app.
 - [ ] No declarar «sin recopilación» por almacenar sesiones localmente: AdMob puede transmitir datos a Google.
 - [ ] Revisar Data safety con la versión/configuración efectiva del SDK; no copiar respuestas genéricas.
-- [ ] Resolver el flujo de consentimiento ausente y el público/regiones antes de publicar.
+- [ ] Configurar y publicar mensajes UMP, revisar público/regiones y validar el flujo
+      implementado antes de distribuir. La integración no certifica cumplimiento legal.
 
 SQLite/GetStorage no tienen cifrado propio implementado. No hay sincronización Firebase,
 exportación de estadísticas ni borrado integral desde la interfaz. Restablecer configuración
-no borra las sesiones. No hay exclusión de anuncios personalizados conectada a la interfaz.
+no borra las sesiones. UMP ofrece opciones de privacidad en Configuración cuando el SDK
+las requiere. Rechazar la personalización no garantiza que cesen todos los anuncios:
+puede permitir anuncios limitados.
 
 ---
 
 ### 5. 📄 TEXTOS DE MARKETING
 
-**Descripción corta (80 caracteres máx):**
-```
-Mejora tu productividad con la técnica Pomodoro. Timer, estadísticas y más.
-```
+Usar únicamente los campos delimitados de
+[DESCRIPCIONES_PLAY_STORE.txt](DESCRIPCIONES_PLAY_STORE.txt): título (máximo 30),
+descripción corta (80) y completa (4000 caracteres). Se conserva el posicionamiento
+Pomodoro para estudio y trabajo; no copiar notas internas ni textos antiguos con
+funciones no implementadas, hashtags, testimonios o garantías de ranking.
 
-**Descripción completa (4000 caracteres máx):**
-```
-🍅 Daily Focus - Tu Compañero de Productividad
-
-Transforma tu forma de trabajar con la técnica Pomodoro, el método probado por millones de profesionales en todo el mundo.
-
-✨ CARACTERÍSTICAS PRINCIPALES:
-
-⏱️ Timer Pomodoro Personalizable
-• Sesiones de trabajo de 25 minutos (configurable)
-• Descansos cortos y largos automáticos
-• Notificaciones al completar cada sesión
-• Continúa funcionando en segundo plano
-
-📊 Estadísticas Detalladas
-• Seguimiento diario, semanal y mensual
-• Visualiza tu progreso con gráficos
-• Establece metas diarias
-• Historial completo de sesiones
-
-✅ Gestión de Tareas
-• Asigna pomodoros a tareas específicas
-• Marca tareas como completadas
-• Estima tiempo necesario por tarea
-
-🎨 Diseño Moderno y Minimalista
-• Interfaz limpia y fácil de usar
-• Modo oscuro/claro
-• Animaciones suaves
-• Experiencia fluida
-
-🔔 Notificaciones Inteligentes
-• Alertas al completar pomodoros
-• Recordatorios de descansos
-• Funciona aunque cierres la app
-
-🎯 ¿Por qué la Técnica Pomodoro?
-
-La técnica Pomodoro te ayuda a:
-• Mantener el enfoque en una tarea
-• Evitar distracciones y procrastinación
-• Tomar descansos regulares
-• Mejorar la gestión del tiempo
-• Aumentar tu productividad
-
-📱 Perfecto Para:
-• Estudiantes
-• Desarrolladores
-• Diseñadores
-• Escritores
-• Freelancers
-• Cualquier profesional que busque mejorar su productividad
-
-🆓 GRATIS Y SIN SUSCRIPCIONES
-
-Daily Focus es completamente gratuito. Mejora tu productividad sin barreras.
-
-📝 Tu Privacidad Es Importante
-
-Las sesiones, tareas y preferencias se guardan localmente. La app incluye publicidad de Google AdMob, que puede transmitir datos a Google. Consulta la política de privacidad publicada para más información.
-
-💬 Contáctanos
-
-¿Preguntas o sugerencias? Nos encantaría escucharte.
-Email: [tu-email@ejemplo.com]
-
-Descarga Daily Focus ahora y comienza a trabajar de forma más inteligente, no más dura.
-
-#Pomodoro #Productividad #TimeManagement #Focus
-```
+La ficha declara el banner de AdMob solo en Estadísticas, sin anuncios en temporizador
+ni Configuración y sin intersticiales. No se añaden métricas de adquisición o retención.
+Las notas de actualización están en [NOTAS_VERSION.txt](NOTAS_VERSION.txt), pendientes
+de validar contra la build antes de copiarlas en Console.
 
 ---
 

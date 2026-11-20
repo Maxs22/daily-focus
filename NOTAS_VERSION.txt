@@ -1,6 +1,6 @@
 NOTAS DE LA ACTUALIZACIÓN — DAILY FOCUS
 Idioma propuesto para Console: español (Latinoamérica).
-Estado interno: borrador sobre cambios implementados; sin verificación en dispositivo.
+Estado interno: borrador sobre cambios implementados; publicidad pendiente de build y verificación.
 Copiar solo el bloque público tras validar la build que se distribuirá.
 
 === INICIO: NOTAS PARA PLAY CONSOLE ===
@@ -8,6 +8,7 @@ Copiar solo el bloque público tras validar la build que se distribuirá.
 • Ajustes de duración y frecuencia de descansos conectados al temporizador.
 • Inicio automático de descansos y pomodoros según tus preferencias, con la app en primer plano.
 • Actualización de estadísticas al guardar sesiones y corrección al desvincular tareas.
+• Banner solo en Estadísticas, sin intersticiales; consentimiento antes de solicitar anuncios.
 === FIN: NOTAS PARA PLAY CONSOLE ===
 
 NOTAS INTERNAS — NO PUBLICAR COMO NOTAS DE VERSIÓN
@@ -20,10 +21,15 @@ Alcance de las notas:
 - T3: validación de configuración de firma y manejo de errores del script de release;
   actualización de política y pendientes de Console. No se presenta como función de usuario.
 - T4: revisión de ficha pública y mensajes; no es un rediseño de la app.
+- T9/T10: banner solo en Estadísticas, flujo UMP previo a solicitudes y opciones de
+  privacidad en Configuración cuando el SDK las requiera. Sin banners en temporizador
+  o Configuración ni interrupciones intersticiales. No se añaden métricas.
+  No publicar esta mejora como verificada hasta validar la build y configuración UMP.
 
 Límites de esta revisión:
-- Los cambios anteriores se identificaron por lectura estática de código y el registro
-  de implementación. No se ejecutaron tests, análisis, builds ni comprobaciones en dispositivo.
+- Esta revisión editorial se basa en lectura estática de código y el registro de
+  implementación. El smoke previo del temporizador no verifica la publicidad nueva;
+  la build candidata y su comprobación de anuncios/consentimiento siguen pendientes.
 - No afirmar que se solucionaron todas las fallas, que las alertas siempre llegan o que
   mejoraron el rendimiento o la batería sin evidencia de ejecución y medición.
 - No incluir sincronización, exportación, nuevo diseño o una hoja de ruta no implementada.

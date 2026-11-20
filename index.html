@@ -228,7 +228,7 @@
                 </ul>
 
                 <h3>3.2 Publicidad</h3>
-                <p>AdMob se utiliza para cargar y mostrar banners y anuncios intersticiales. No hay un servicio de análisis de uso con Firebase implementado en esta versión.</p>
+                <p>AdMob se utiliza para solicitar un banner solo al consultar Estadísticas. No hay banners en el temporizador ni en Configuración, ni anuncios intersticiales al completar sesiones. La disponibilidad del anuncio depende del SDK y de la conexión. No se ha añadido un servicio de análisis de uso ni nuevas métricas en esta versión.</p>
             </div>
 
             <div class="section">
@@ -278,7 +278,7 @@
                 <p>No hay una opción de exportación de estadísticas ni de borrado integral de datos conectada a la interfaz. Para gestionar los datos locales puedes usar las opciones de almacenamiento de Android; esto no elimina los datos que terceros ya hayan recibido.</p>
 
                 <h3>6.2 Publicidad y Consentimiento</h3>
-                <p>La interfaz actual no ofrece un control de exclusión de anuncios personalizados ni un flujo de consentimiento publicitario. Esta ausencia no constituye consentimiento: su resolución según el público y las regiones de distribución es un requisito pendiente antes de publicar.</p>
+                <p>Al iniciar, la aplicación solicita una actualización del estado de consentimiento mediante Google UMP y presenta su formulario cuando corresponde, antes de solicitar anuncios. Solo permite solicitudes si el SDK indica que puede hacerlo (canRequestAds). Si falla la actualización inicial por un problema de red o consentimiento, no solicita anuncios. En Configuración aparece una entrada de opciones de privacidad cuando el SDK la requiere, para revisar las opciones disponibles. Rechazar la personalización no implica necesariamente que desaparezcan todos los anuncios: UMP puede permitir anuncios limitados. La configuración y publicación de mensajes UMP, el público y las regiones deben ser revisados por el responsable antes de distribuir; integrar el flujo no acredita cumplimiento legal.</p>
             </div>
 
             <div class="section">
@@ -288,7 +288,7 @@
 
             <div class="section">
                 <h2>8. Menores de Edad</h2>
-                <p>El público objetivo y las restricciones publicitarias para menores deben definirse y verificarse antes de la publicación. Esta versión no implementa un flujo de consentimiento ni verificación de edad; no se presenta como una aplicación con cumplimiento infantil verificado.</p>
+                <p>El público objetivo y las restricciones publicitarias para menores deben definirse y verificarse antes de la publicación. El flujo UMP no sustituye la definición del público ni una verificación de edad, que no está implementada; no se presenta como una aplicación con cumplimiento infantil verificado.</p>
             </div>
 
             <div class="section">
@@ -301,6 +301,7 @@
                 <p>Si tienes preguntas sobre esta política de privacidad o sobre cómo manejamos tus datos, puedes contactarnos:</p>
                 <ul>
                     <li><strong>Desarrollador:</strong> MaxsDev</li>
+                    <li><strong>Pendiente antes de publicar:</strong> El responsable debe añadir y validar un canal público real de contacto y publicar esta política en una URL accesible, coherente con AdMob y Google Play Console.</li>
                 </ul>
             </div>
         </div>

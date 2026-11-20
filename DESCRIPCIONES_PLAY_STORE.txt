@@ -40,7 +40,7 @@ CÓMO EMPEZAR
 3. Inicia el Pomodoro y dedica ese intervalo a tu actividad.
 4. Alterna trabajo y pausas; después consulta tu resumen del día.
 
-Daily Focus incluye anuncios de Google AdMob.
+Daily Focus incluye un banner de Google AdMob solo en Estadísticas, sin anuncios en el temporizador ni en Configuración y sin interrupciones intersticiales.
 === FIN: DESCRIPCIÓN COMPLETA ===
 
 NOTAS INTERNAS — NO COPIAR EN LA FICHA
@@ -66,7 +66,12 @@ Prerrequisitos del responsable antes de publicar:
 - Verificar en dispositivo duraciones, tareas, estadísticas, alertas y preferencias.
   El inicio automático y los descansos configurables tienen implementación en T2;
   esto no equivale a validación de su funcionamiento en ejecución.
-- Capturar pantallas de la build que se distribuirá, sin maquetas de funciones futuras.
+- Configurar y publicar los mensajes UMP en AdMob; verificar el consentimiento y las
+  opciones de privacidad en Configuración cuando el SDK las requiera. Solo se solicitan
+  anuncios si canRequestAds lo permite; un fallo inicial de red/consentimiento los bloquea.
+  Rechazar la personalización no garantiza ausencia de anuncios: puede haber anuncios limitados.
+- Capturar pantallas reales del emulador de la build que se distribuirá, sin maquetas
+  de funciones futuras. Entrega pendiente en assets/play-store/screenshots/.
 - Usar NOTAS_VERSION.txt para las notas de esta actualización; no inferir versión nueva
   ni lanzamiento inicial a partir de estos textos.
 - Resolver los pendientes de docs/play-console-release.md antes de decidir la carga.
