@@ -9,7 +9,6 @@ import '../../../core/services/storage_service.dart';
 import '../../../core/services/notification_service.dart';
 import '../../../core/services/database_service.dart';
 import '../../../core/services/sound_service.dart';
-import '../../../core/services/ads_service.dart';
 import '../../statistics/controllers/statistics_controller.dart';
 
 class PomodoroController extends GetxController with WidgetsBindingObserver {
@@ -19,15 +18,6 @@ class PomodoroController extends GetxController with WidgetsBindingObserver {
   DatabaseService get _databaseService => Get.find<DatabaseService>();
   SoundService get _soundService => Get.find<SoundService>();
   
-  // AdsService opcional (puede no estar disponible)
-  AdsService? get _adsService {
-    try {
-      return Get.find<AdsService>();
-    } catch (e) {
-      return null;
-    }
-  }
-
   // Timer principal
   Timer? _timer;
   Timer? _dayRolloverTimer;
@@ -634,12 +624,6 @@ class PomodoroController extends GetxController with WidgetsBindingObserver {
       await _saveDailyStatistics();
 
       if (day == _dateOnly(DateTime.now()) && type == PomodoroType.pomodoro) {
-        if (_completedPomodorosToday.value % 4 == 0) {
-          _showInterstitialAd('4 pomodoros completados - Ciclo completo');
-        }
-        if (isDailyGoalAchieved && _completedPomodorosToday.value == _dailyGoal.value) {
-          _showInterstitialAd('Meta diaria alcanzada');
-        }
         if (isDailyGoalAchieved) _showDailyGoalNotification();
       }
       if (_statisticsDate != _dateOnly(DateTime.now())) {
@@ -648,11 +632,6 @@ class PomodoroController extends GetxController with WidgetsBindingObserver {
     }).catchError((Object error) {
       Get.log('Error al actualizar estadísticas: $error');
     });
-  }
-
-  // Mostrar anuncio intersticial
-  void _showInterstitialAd(String reason) {
-    _adsService?.showInterstitialAd(reason: reason);
   }
 
   // Guardar estadísticas diarias

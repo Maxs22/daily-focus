@@ -53,6 +53,9 @@ void main() async {
   await _initializeServices();
   
   runApp(const DailyFocusApp());
+  WidgetsBinding.instance.addPostFrameCallback((_) {
+    if (Get.isRegistered<AdsService>()) Get.find<AdsService>().init();
+  });
 }
 
 Future<void> _initializeServices() async {
@@ -78,10 +81,8 @@ Future<void> _initializeServices() async {
     await soundService.init();
     Get.put(soundService, permanent: true);
 
-    // Inicializar servicio de anuncios
-    final adsService = AdsService();
-    await adsService.init();
-    Get.put(adsService, permanent: true);
+    // Register only: consent and SDK work must not block the first frame.
+    Get.put(AdsService(), permanent: true);
 
     // Registrar controladores
     Get.put(ThemeController(), permanent: true);
@@ -136,6 +137,14 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
   ];
 
   @override
+  void dispose() {
+    if (Get.isRegistered<AdsService>()) {
+      Get.find<AdsService>().setStatisticsVisible(false);
+    }
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return Scaffold(
       extendBody: true, // Necesario para el efecto glassmorphism
@@ -163,6 +172,9 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
         ],
         currentIndex: _currentIndex,
         onTap: (index) {
+          if (Get.isRegistered<AdsService>()) {
+            Get.find<AdsService>().setStatisticsVisible(index == 1);
+          }
           setState(() {
             _currentIndex = index;
           });

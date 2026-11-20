@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../../core/services/storage_service.dart';
+import '../../../core/services/ads_service.dart';
 import '../../../core/theme/theme_controller.dart';
 import '../../pomodoro/controllers/pomodoro_controller.dart';
 
@@ -182,7 +183,11 @@ class SettingsController extends GetxController {
   // Actualizar anuncios
   void updateAdsEnabled(bool enabled) {
     _adsEnabled.value = enabled;
-    _storage.adsEnabled = enabled;
+    if (Get.isRegistered<AdsService>()) {
+      Get.find<AdsService>().setAdsEnabled(enabled);
+    } else {
+      _storage.adsEnabled = enabled;
+    }
   }
 
   // Restablecer configuración por defecto
@@ -215,7 +220,7 @@ class SettingsController extends GetxController {
     _storage.autoStartPomodoros = _autoStartPomodoros.value;
     _storage.showNotifications = _showNotifications.value;
     _storage.keepScreenOn = _keepScreenOn.value;
-    _storage.adsEnabled = _adsEnabled.value;
+    updateAdsEnabled(_adsEnabled.value);
     
     Get.snackbar(
       'Configuración Restablecida',
@@ -261,7 +266,7 @@ class SettingsController extends GetxController {
     updateAutoStartPomodoros(settings['autoStartPomodoros'] ?? autoStartPomodoros);
     _showNotifications.value = settings['showNotifications'] ?? _showNotifications.value;
     _keepScreenOn.value = settings['keepScreenOn'] ?? _keepScreenOn.value;
-    _adsEnabled.value = settings['adsEnabled'] ?? _adsEnabled.value;
+    updateAdsEnabled(settings['adsEnabled'] ?? settings['ads_enabled'] ?? adsEnabled);
 
     // Guardar en almacenamiento
     // Estas preferencias ya se guardaron mediante updateSettings y sus claves reales.
@@ -274,6 +279,8 @@ class SettingsController extends GetxController {
         'dailyGoal',
         'autoStartBreaks',
         'autoStartPomodoros',
+        'adsEnabled',
+        'ads_enabled',
       }.contains(key));
     _storage.saveData(remainingSettings);
   }

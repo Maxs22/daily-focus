@@ -78,9 +78,7 @@ class SettingsScreen extends StatelessWidget {
                     // Widget de progreso de actualización
                     if (updateService != null) const UpdateProgressWidget(),
                     
-                    // Anuncio banner (discreto)
-                    if (adsService != null)
-                      Center(child: adsService.buildSettingsBannerAd()),
+                    if (adsService != null) _buildPrivacyOptions(adsService),
                     
                     const SizedBox(height: 90), // Espacio para la barra de navegación
                   ],
@@ -91,6 +89,20 @@ class SettingsScreen extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  Widget _buildPrivacyOptions(AdsService service) {
+    return Obx(() => service.privacyOptionsRequired.value
+        ? Card(
+            child: ListTile(
+              leading: const Icon(Icons.privacy_tip_outlined),
+              title: const Text('Opciones de privacidad de anuncios'),
+              subtitle: const Text('Revisar tus preferencias de privacidad'),
+              enabled: !service.privacyBusy.value,
+              onTap: () => service.showPrivacyOptions(),
+            ),
+          )
+        : const SizedBox.shrink());
   }
 
   Widget _buildUpdateSection(UpdateService updateService) {

@@ -1,15 +1,11 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 
 /// Configuración de AdMob para diferentes entornos
 /// Carga automáticamente desde archivos .env
 class AdMobConfig {
-  // Detectar automáticamente el entorno
-  static bool get isDevelopment {
-    // En producción, el assert no se ejecuta
-    bool isDebug = false;
-    assert(isDebug = true);
-    return isDebug;
-  }
+  // Debug AND profile must never request production inventory.
+  static bool get isDevelopment => !kReleaseMode;
   
   // ============================================
   // DESARROLLO - IDs de prueba de Google
@@ -20,9 +16,7 @@ class AdMobConfig {
   static const String _devBannerAndroid = 'ca-app-pub-3940256099942544/6300978111';
   static const String _devBannerIOS = 'ca-app-pub-3940256099942544/2934735716';
   
-  static const String _devInterstitialAndroid = 'ca-app-pub-3940256099942544/1033173712';
-  static const String _devInterstitialIOS = 'ca-app-pub-3940256099942544/4411468910';
-  
+
   // ============================================
   // PRODUCCIÓN - IDs reales de AdMob
   // ============================================
@@ -32,15 +26,14 @@ class AdMobConfig {
   static const String _prodBannerAndroid = 'ca-app-pub-9060321586438242/1042122189';
   static const String _prodBannerIOS = 'ca-app-pub-9060321586438242/1042122189';
   
-  static const String _prodInterstitialAndroid = 'ca-app-pub-9060321586438242/8337431926';
-  static const String _prodInterstitialIOS = 'ca-app-pub-9060321586438242/8337431926';
-  
+
   // ============================================
   // Getters automáticos según el entorno
   // ============================================
   
   /// App ID según plataforma y entorno (desde .env o fallback)
   static String get appIdAndroid {
+    if (isDevelopment) return _devAppIdAndroid;
     try {
       return dotenv.get('ADMOB_APP_ID_ANDROID', fallback: isDevelopment ? _devAppIdAndroid : _prodAppIdAndroid);
     } catch (e) {
@@ -49,6 +42,7 @@ class AdMobConfig {
   }
   
   static String get appIdIOS {
+    if (isDevelopment) return _devAppIdIOS;
     try {
       return dotenv.get('ADMOB_APP_ID_IOS', fallback: isDevelopment ? _devAppIdIOS : _prodAppIdIOS);
     } catch (e) {
@@ -58,6 +52,7 @@ class AdMobConfig {
   
   /// Banner ID según plataforma y entorno (desde .env o fallback)
   static String get bannerIdAndroid {
+    if (isDevelopment) return _devBannerAndroid;
     try {
       return dotenv.get('ADMOB_BANNER_ANDROID', fallback: isDevelopment ? _devBannerAndroid : _prodBannerAndroid);
     } catch (e) {
@@ -66,6 +61,7 @@ class AdMobConfig {
   }
   
   static String get bannerIdIOS {
+    if (isDevelopment) return _devBannerIOS;
     try {
       return dotenv.get('ADMOB_BANNER_IOS', fallback: isDevelopment ? _devBannerIOS : _prodBannerIOS);
     } catch (e) {
@@ -73,35 +69,12 @@ class AdMobConfig {
     }
   }
   
-  /// Intersticial ID según plataforma y entorno (desde .env o fallback)
-  static String get interstitialIdAndroid {
-    try {
-      return dotenv.get('ADMOB_INTERSTITIAL_ANDROID', fallback: isDevelopment ? _devInterstitialAndroid : _prodInterstitialAndroid);
-    } catch (e) {
-      return isDevelopment ? _devInterstitialAndroid : _prodInterstitialAndroid;
-    }
+  /// Reject malformed/empty IDs and Google's sample publisher in release.
+  /// Never log the configured value.
+  static bool isValidBannerId(String id) {
+    if (!RegExp(r'^ca-app-pub-[0-9]{16}/[0-9]{10}$').hasMatch(id)) return false;
+    return !kReleaseMode || !id.startsWith('ca-app-pub-3940256099942544/');
   }
-  
-  static String get interstitialIdIOS {
-    try {
-      return dotenv.get('ADMOB_INTERSTITIAL_IOS', fallback: isDevelopment ? _devInterstitialIOS : _prodInterstitialIOS);
-    } catch (e) {
-      return isDevelopment ? _devInterstitialIOS : _prodInterstitialIOS;
-    }
-  }
-  
-  // ============================================
-  // Configuración de comportamiento
-  // ============================================
-  
-  /// Cooldown entre intersticiales (minutos)
-  static const int interstitialCooldownMinutes = 5;
-  
-  /// Pomodoros para mostrar intersticial
-  static const int pomodorosForInterstitial = 4;
-  
-  /// Mostrar intersticial al alcanzar meta
-  static const bool showInterstitialOnGoalAchieved = true;
   
   /// Información del entorno actual
   static String get environmentInfo {
