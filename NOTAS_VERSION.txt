@@ -1,14 +1,14 @@
 NOTAS DE LA ACTUALIZACIÓN — DAILY FOCUS
 Idioma propuesto para Console: español (Latinoamérica).
-Estado interno: borrador sobre cambios implementados; publicidad pendiente de build y verificación.
+Versión generada: 2.0.0, código 10. Estado interno: AAB firmado e integridad comprobada; no publicado.
+Banner de prueba y ubicación confirmados por el responsable; anuncios reales e ingresos no verificados.
 Copiar solo el bloque público tras validar la build que se distribuirá.
 
 === INICIO: NOTAS PARA PLAY CONSOLE ===
-• Correcciones en la restauración del temporizador al volver a la app y en el registro de sesiones al cambiar de día.
-• Ajustes de duración y frecuencia de descansos conectados al temporizador.
-• Inicio automático de descansos y pomodoros según tus preferencias, con la app en primer plano.
-• Actualización de estadísticas al guardar sesiones y corrección al desvincular tareas.
-• Banner solo en Estadísticas, sin intersticiales; consentimiento antes de solicitar anuncios.
+• Mejoras en el temporizador, registro de sesiones y actualización de estadísticas.
+• Ajustes de duración, descansos e inicio automático conectados al temporizador.
+• Publicidad solo en Estadísticas, sin intersticiales, con gestión de consentimiento.
+• Se eliminó la tarjeta de donaciones al desarrollador.
 === FIN: NOTAS PARA PLAY CONSOLE ===
 
 NOTAS INTERNAS — NO PUBLICAR COMO NOTAS DE VERSIÓN
@@ -24,17 +24,19 @@ Alcance de las notas:
 - T9/T10: banner solo en Estadísticas, flujo UMP previo a solicitudes y opciones de
   privacidad en Configuración cuando el SDK las requiera. Sin banners en temporizador
   o Configuración ni interrupciones intersticiales. No se añaden métricas.
-  No publicar esta mejora como verificada hasta validar la build y configuración UMP.
+  El responsable confirmó el banner de prueba solo en Estadísticas, arriba y sin tapar
+  controles. No equivale a verificación del inventario real ni de todas las decisiones UMP.
+- T13/S11: versión 2.0.0+10 y eliminación de la tarjeta Plin; los demás ajustes se conservan.
 
 Límites de esta revisión:
-- Esta revisión editorial se basa en lectura estática de código y el registro de
-  implementación. El smoke previo del temporizador no verifica la publicidad nueva;
-  la build candidata y su comprobación de anuncios/consentimiento siguen pendientes.
+- La revisión combina lectura estática, smoke previo del temporizador y observación
+  del banner de prueba reportada por el responsable. La build 2.0.0+10 se generó y
+  pasó firma/integridad/metadatos; no se instaló release ni se certifica monetización.
 - No afirmar que se solucionaron todas las fallas, que las alertas siempre llegan o que
   mejoraron el rendimiento o la batería sin evidencia de ejecución y medición.
 - No incluir sincronización, exportación, nuevo diseño o una hoja de ruta no implementada.
-- No se asigna versión 1.1 ni otro número: el responsable debe confirmar versionName y
-  versionCode de la build frente a Console. Este documento no modifica pubspec.yaml.
+- El responsable solicitó versión 2.0.0 y código 10 porque el código 2 ya fue usado.
+  Confirmar los datos del artefacto nuevo frente a Console; no usar el AAB histórico.
 - El contacto de soporte real debe ser validado por el responsable por separado; no se
   añade un correo de ejemplo a las notas públicas.
 

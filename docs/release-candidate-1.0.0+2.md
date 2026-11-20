@@ -1,7 +1,11 @@
-# Daily Focus — candidata 1.0.0 (2)
+# Daily Focus — candidata histórica 1.0.0 (2)
 
-AAB generado y comprobado localmente. **No se subió ni publicó en Google Play.**
-La carga de anuncios permanece bloqueada en el entorno observado por configuración UMP ausente.
+**No usar para la nueva carga:** el responsable confirmó que el código 2 ya fue usado.
+La actualización solicitada es 2.0.0 (10); su comprobante será `release-candidate-2.0.0+10.md`.
+El archivo genérico `app-release.aab` se regenera y puede no corresponder ya a este hash histórico.
+
+AAB histórico generado y comprobado localmente. **No se subió ni publicó en Google Play.**
+La última comprobación publicitaria detectó configuración UMP ausente. Posteriormente el responsable informó que publicó el mensaje para Daily Focus; la nueva comprobación de consentimiento y banner está pendiente. No asumir que el error anterior persiste ni que la publicación demuestra monetización.
 
 ## Archivos para entregar
 
@@ -33,7 +37,7 @@ No se instaló el AAB release en un dispositivo ni se certificó su comportamien
 
 El registro de UMP del emulador informó `Publisher misconfiguration`: no hay formularios configurados para el App ID nativo suministrado. El identificador no se reproduce aquí. La app falla de forma segura y no solicita el banner en ese estado; no se comprobó carga publicitaria ni ingresos.
 
-El responsable debe entrar en **AdMob → Privacidad y mensajes**, verificar que el App ID nativo corresponda a la aplicación/cuenta prevista y configurar/publicar los mensajes aplicables. Después debe validar el flujo y las opciones de privacidad con anuncios de prueba, sin pulsar anuncios reales. Los IDs de prueba del banner no sustituyen esta configuración UMP. La aplicación no puede publicar esos mensajes por sí sola.
+El responsable informó que el mensaje ya aparece **Publicado** para Daily Focus. Falta comprobar que corresponda al App ID nativo previsto y validar el flujo y las opciones de privacidad con anuncios de prueba, sin pulsar anuncios reales. Si vuelve a aparecer el error, revisar esa asociación en **AdMob → Privacidad y mensajes**; no volver a publicar o cambiar proveedores a ciegas. Los IDs de prueba del banner no sustituyen esta configuración UMP. La aplicación no puede publicar esos mensajes por sí sola.
 
 ## Antes de subir
 
