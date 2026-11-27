@@ -90,3 +90,49 @@ Referencias: [upload-google-play](https://github.com/r0adkll/upload-google-play)
 [Android Publisher: inicio](https://developers.google.com/android-publisher/getting_started).
 Prueba local segura del helper: `python -m unittest discover -s test -p test_play_release.py -v`
 (utiliza exclusivamente credenciales ficticias y directorios temporales).
+
+## Entrega actual: activación a cargo del responsable
+
+El pipeline está implementado en la rama `ci/play-production-release`, commit
+`e2ae820`; todavía no está subido ni integrado en `main`. La suite local pasó
+5 tests Flutter, 10 tests del helper y el análisis del smoke test. La revisión
+independiente verificó la limpieza de credenciales. La evaluación nativa del
+rango del commit expiró: no hay aprobación nativa y no se reintentó.
+
+### Lo que queda por hacer en las cuentas
+
+1. En [GitHub → Environments](https://github.com/Maxs22/daily-focus/settings/environments),
+   crear o revisar `production`. Cargar los cinco secrets de la tabla anterior
+   mediante la interfaz segura. No se confirmó que ya existan: la consulta de
+   metadatos fue bloqueada por la sesión y no se buscó otra vía.
+2. En Play Console, conceder a la cuenta de servicio acceso a **Daily Focus** y
+   permiso de lanzamiento a producción; habilitar Android Publisher API. El acceso
+   que usa Presente no demuestra acceso a esta app. No copiar automáticamente su
+   keystore, certificado, alias ni contraseñas.
+3. Comparar el certificado de carga aceptado por Play con el keystore de Daily
+   Focus y comprobar el mayor versionCode ya utilizado en cualquier canal.
+4. Resolver los pendientes de políticas y firma de `play-console-release.md`.
+   Revisar publicación gestionada: si está activada, puede requerir una acción
+   manual aunque la revisión de Google termine aprobada.
+
+### Antes de integrar y lanzar
+
+- Revisar e integrar la rama del pipeline en `main` por el proceso habitual del
+  repositorio, una vez resuelta la revisión pendiente. El workflow sólo existirá
+  en GitHub después de subirlo; no se ejecutó ningún workflow remoto aquí.
+- Revisar por separado los cambios locales anteriores de anuncios y Gradle:
+  quedaron deliberadamente fuera de `e2ae820`. No usar `git add .` para incluirlos
+  sin revisar su alcance. El documento de tarea puede tener notas posteriores al
+  commit de implementación.
+- La referencia de Presente sube a Alpha. Este workflow solicita **producción**:
+  no confundir las consecuencias ni reutilizar su configuración sin adaptarla.
+- `v2.0.1+11` es únicamente un ejemplo. Usarlo sólo si la versión es correcta y
+  **11 supera todos los códigos ya cargados en Play**. Un tag válido debe señalar
+  un commit de `main` que incluya todos los cambios previstos de la app.
+- No crear ni subir tags como prueba de configuración. La primera ejecución real
+  firma y envía una versión a producción; no es un dry-run. Confirmar todos los
+  puntos anteriores antes de autorizarla.
+
+Estado conservador: **implementación local verificada; credenciales, revisión y
+activación remota pendientes**. No se afirmó cumplimiento completo de políticas
+ni disponibilidad en producción de una nueva versión.
