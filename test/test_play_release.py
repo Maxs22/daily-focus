@@ -146,6 +146,22 @@ class ReleaseTests(unittest.TestCase):
                       '          git merge-base --is-ancestor HEAD origin/develop', text)
         self.assertNotIn('origin/main', text)
 
+    def test_workflow_temp_path_uses_supported_step_context(self):
+        text = WORKFLOW.read_text()
+        job_settings, steps = text.split('    steps:\n', 1)
+        self.assertNotIn('${{ runner.', job_settings,
+                         'runner context is unavailable in job-level env')
+        initializer = steps.split('      - name: Initialize release temporary path\n', 1)[1]
+        initializer = initializer.split('      - uses:', 1)[0]
+        self.assertIn('        shell: bash\n', initializer)
+        self.assertIn("          printf 'PLAY_RELEASE_TEMP=%s/play-release-%s-%s\\n' "
+                      '"$RUNNER_TEMP" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" '
+                      '>> "$GITHUB_ENV"', initializer)
+        self.assertLess(text.index('Initialize release temporary path'), text.index('secrets.'))
+        self.assertIn('serviceAccountJson: ${{ env.PLAY_RELEASE_TEMP }}/service-account.json', text)
+        self.assertIn('if: always()', text)
+        self.assertIn('play_release.py cleanup', text)
+
     def test_workflow_production_gates(self):
         self.assertTrue(WORKFLOW.is_file(), 'production workflow missing')
         text = WORKFLOW.read_text()

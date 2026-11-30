@@ -16,9 +16,11 @@ jobs:
     runs-on: ubuntu-latest
     environment: production
     timeout-minutes: 45
-    env:
-      PLAY_RELEASE_TEMP: ${{ runner.temp }}/play-release-${{ github.run_id }}-${{ github.run_attempt }}
     steps:
+      - name: Initialize release temporary path
+        shell: bash
+        run: |
+          printf 'PLAY_RELEASE_TEMP=%s/play-release-%s-%s\n' "$RUNNER_TEMP" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" >> "$GITHUB_ENV"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false

@@ -68,7 +68,9 @@ y un tema sin descargas; no altera el comportamiento de la app.
 
 `flutter test` completo es obligatorio: un fallo bloquea preparación de firma,
 build y upload. Después se crea `android/key.properties` y un directorio privado
-bajo `runner.temp` con keystore y JSON. El helper stdlib `scripts/play_release.py`
+bajo `RUNNER_TEMP` con keystore y JSON. Un paso inicial exporta `PLAY_RELEASE_TEMP`
+mediante `GITHUB_ENV`; no se usa el contexto `runner` en `env` del job, donde
+GitHub Actions no lo admite. El helper stdlib `scripts/play_release.py`
 es exclusivo de CI en checkout limpio; rechaza sobrescribir archivos existentes.
 Sus modos son `validate-tag TAG` (salida `version_name`/`version_code`),
 `prepare-config`, `prepare-signing` y `cleanup`. Los últimos dos requieren
