@@ -13,11 +13,14 @@
 3. Crear el environment de GitHub **`production`** y sus secrets de la tabla.
    Para el lanzamiento totalmente automático elegido, no configurar revisores
    obligatorios ni esperas manuales; permitir los tags de versión en las reglas del
-   environment. Proteger `main`, el workflow y la creación de tags mediante reglas
+   environment. Proteger `develop`, el workflow y la creación de tags mediante reglas
    del repositorio y acceso limitado. Un tag puede ejecutar su propio workflow:
    la comprobación de ascendencia no sustituye estas protecciones.
-4. Revisar permisos, firma y versión; integrar los cambios en `main`. No crear ni
-   subir un tag hasta autorizar de verdad el lanzamiento. **Subir un tag válido es
+4. Crear o reutilizar `develop` desde el `main` remoto actual y dirigir todos los
+   MR/PR a `develop`; esta entrega se mantiene en un único PR con esa base.
+   No cambiar la rama predeterminada del repositorio (`main`). Revisar permisos,
+   firma y versión; integrar los cambios en `develop`. No crear ni subir un tag
+   hasta autorizar de verdad el lanzamiento. **Subir un tag válido es
    una orden real de lanzamiento automático a producción**, no un ensayo.
 
 | Secret de `production` | Contenido |
@@ -44,7 +47,7 @@ Por ejemplo, `v2.0.1+11` produce `versionName=2.0.1`, `versionCode=11` mediante
 `--build-name` y `--build-number`, sin editar `pubspec.yaml`. `v2.0.1`, `v2.0.1+0`
 y `v2.0.1+2100000001` fallan antes de preparar credenciales.
 
-El commit etiquetado debe ser ancestro de `origin/main` recién obtenido; también
+El commit etiquetado debe ser ancestro de `origin/develop` recién obtenido; también
 puede ser su punta actual. El historial completo permite tags anotados y ligeros.
 **N debe ser único y mayor que todos los códigos ya cargados en Play**, incluso
 los de otros canales; comprobarlo en Console. El pipeline no consulta ese máximo
@@ -94,7 +97,8 @@ Prueba local segura del helper: `python -m unittest discover -s test -p test_pla
 ## Entrega actual: activación a cargo del responsable
 
 El pipeline está implementado en la rama `ci/play-production-release`, commit
-`e2ae820`; todavía no está subido ni integrado en `main`. La suite local pasó
+`e2ae820` como implementación inicial; la entrega actual será un único PR a
+`develop`, todavía pendiente de integración. La suite local de esa implementación pasó
 5 tests Flutter, 10 tests del helper y el análisis del smoke test. La revisión
 independiente verificó la limpieza de credenciales. La evaluación nativa del
 rango del commit expiró: no hay aprobación nativa y no se reintentó.
@@ -117,8 +121,10 @@ rango del commit expiró: no hay aprobación nativa y no se reintentó.
 
 ### Antes de integrar y lanzar
 
-- Revisar e integrar la rama del pipeline en `main` por el proceso habitual del
-  repositorio, una vez resuelta la revisión pendiente. El workflow sólo existirá
+- Crear o reutilizar `develop` desde el `main` remoto actual sin cambiar la rama
+  predeterminada, y dirigir todos los MR/PR a `develop`. Revisar e integrar esta
+  entrega mediante un único PR con base `develop`, una vez resuelta la revisión
+  pendiente. Un push de rama no publica en Play. El workflow sólo existirá
   en GitHub después de subirlo; no se ejecutó ningún workflow remoto aquí.
 - Revisar por separado los cambios locales anteriores de anuncios y Gradle:
   quedaron deliberadamente fuera de `e2ae820`. No usar `git add .` para incluirlos
@@ -126,9 +132,11 @@ rango del commit expiró: no hay aprobación nativa y no se reintentó.
   commit de implementación.
 - La referencia de Presente sube a Alpha. Este workflow solicita **producción**:
   no confundir las consecuencias ni reutilizar su configuración sin adaptarla.
-- `v2.0.1+11` es únicamente un ejemplo. Usarlo sólo si la versión es correcta y
-  **11 supera todos los códigos ya cargados en Play**. Un tag válido debe señalar
-  un commit de `main` que incluya todos los cambios previstos de la app.
+- La versión seleccionada para esta entrega es **`2.0.0+11`**, con tag previsto
+  **`v2.0.0+11`**; `v2.0.1+11` arriba es solo un ejemplo del formato. No reutilizar
+  el código 10. Confirmar que **11 supera todos los códigos ya cargados en Play**.
+  El tag debe señalar un commit perteneciente a `origin/develop` que incluya todos
+  los cambios previstos de la app, con el paquete original y sin flags de diagnóstico.
 - No crear ni subir tags como prueba de configuración. La primera ejecución real
   firma y envía una versión a producción; no es un dry-run. Confirmar todos los
   puntos anteriores antes de autorizarla.

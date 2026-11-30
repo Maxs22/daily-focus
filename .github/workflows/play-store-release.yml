@@ -23,14 +23,14 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0
-      - name: Validate tag and main ancestry before release credentials
+      - name: Validate tag and develop ancestry before release credentials
         id: version
         env:
           RELEASE_TAG: ${{ github.ref_name }}
         run: |
           python -B scripts/play_release.py validate-tag "$RELEASE_TAG" >> "$GITHUB_OUTPUT"
-          git fetch origin main
-          git merge-base --is-ancestor HEAD origin/main
+          git fetch origin develop
+          git merge-base --is-ancestor HEAD origin/develop
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
         with:
           distribution: temurin

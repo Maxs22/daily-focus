@@ -137,12 +137,21 @@ class ReleaseTests(unittest.TestCase):
         self.assertEqual(self.files(), [])
         self.assertFalse((self.root / 'private').exists())
 
+    def test_release_source_is_develop_with_tag_only_publication(self):
+        text = WORKFLOW.read_text()
+        trigger = text.split('\non:\n', 1)[1].split('\npermissions:', 1)[0]
+        self.assertEqual(trigger, "  push:\n    tags: ['v*']\n")
+        self.assertIn('Validate tag and develop ancestry before release credentials', text)
+        self.assertIn('git fetch origin develop\n'
+                      '          git merge-base --is-ancestor HEAD origin/develop', text)
+        self.assertNotIn('origin/main', text)
+
     def test_workflow_production_gates(self):
         self.assertTrue(WORKFLOW.is_file(), 'production workflow missing')
         text = WORKFLOW.read_text()
         for required in ["tags: ['v*']", 'contents: read', 'persist-credentials: false',
                          'fetch-depth: 0', 'environment: production', 'cancel-in-progress: false',
-                         'git fetch origin main', 'git merge-base --is-ancestor HEAD origin/main',
+                         'git fetch origin develop', 'git merge-base --is-ancestor HEAD origin/develop',
                          'validate-tag', 'flutter test', 'flutter-version: 3.44.4',
                          'java-version: 17', 'distribution: temurin', 'track: production',
                          'status: completed', 'changesNotSentForReview: false',
