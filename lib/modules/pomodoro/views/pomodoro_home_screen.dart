@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
-import '../../../core/services/ads_service.dart';
 import '../controllers/pomodoro_controller.dart';
 import '../models/pomodoro_timer.dart';
 import 'widgets/pomodoro_timer_widget.dart';
@@ -17,14 +16,6 @@ class PomodoroHomeScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final PomodoroController controller = Get.find();
     
-    // Intentar obtener AdsService, puede no estar disponible
-    AdsService? adsService;
-    try {
-      adsService = Get.find<AdsService>();
-    } catch (e) {
-      // AdsService no está disponible
-    }
-
     // Padding consistente
     const double horizontalPadding = 20.0;
     const double verticalSpacing = 24.0;
@@ -82,10 +73,6 @@ class PomodoroHomeScreen extends StatelessWidget {
                       _buildSessionInfo(controller),
                       
                       const SizedBox(height: verticalSpacing),
-                      
-                      // Anuncio banner (discreto)
-                      if (adsService != null) 
-                        Center(child: adsService.buildPomodoroBannerAd()),
                       
                       const SizedBox(height: 90), // Espacio para la barra de navegación
                     ],

@@ -1,0 +1,71 @@
+name: Google Play production
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: play-production
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 45
+    env:
+      PLAY_RELEASE_TEMP: ${{ runner.temp }}/play-release-${{ github.run_id }}-${{ github.run_attempt }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Validate tag and develop ancestry before release credentials
+        id: version
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          python -B scripts/play_release.py validate-tag "$RELEASE_TAG" >> "$GITHUB_OUTPUT"
+          git fetch origin develop
+          git merge-base --is-ancestor HEAD origin/develop
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
+        with:
+          flutter-version: 3.44.4
+          channel: stable
+      - name: Generate bundle-safe public configuration
+        run: python -B scripts/play_release.py prepare-config
+      - run: flutter pub get
+      - name: Mandatory full test gate
+        run: flutter test
+      - name: Prepare upload signing and Play credentials
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+        run: python -B scripts/play_release.py prepare-signing
+      - name: Build original signed application
+        env:
+          VERSION_NAME: ${{ steps.version.outputs.version_name }}
+          VERSION_CODE: ${{ steps.version.outputs.version_code }}
+        run: flutter build appbundle --release --build-name="$VERSION_NAME" --build-number="$VERSION_CODE"
+      - name: Submit completed production release for review
+        uses: r0adkll/upload-google-play@e738b9dd8f2476ea806d921b64aacd24f34515a5 # v1
+        with:
+          serviceAccountJson: ${{ env.PLAY_RELEASE_TEMP }}/service-account.json
+          packageName: com.dailyfocus.app.daily_focus
+          releaseFiles: build/app/outputs/bundle/release/app-release.aab
+          track: production
+          status: completed
+          changesNotSentForReview: false
+      - name: Remove release credentials even after failure
+        if: always()
+        run: python -B scripts/play_release.py cleanup

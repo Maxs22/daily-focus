@@ -16,7 +16,7 @@ class NumberSettingsWidget extends StatelessWidget {
           context,
           title: 'CANTIDAD DE POMODOROS',
           subtitle: 'HASTA DESCANSO',
-          value: controller.pomodorosUntilLongBreak,
+          currentValue: () => controller.pomodorosUntilLongBreak,
           onChanged: controller.updatePomodorosUntilLongBreak,
           min: 1,
           max: 10,
@@ -29,7 +29,7 @@ class NumberSettingsWidget extends StatelessWidget {
           context,
           title: 'META DIARIA',
           subtitle: 'POMODOROS POR DÍA',
-          value: controller.dailyGoal,
+          currentValue: () => controller.dailyGoal,
           onChanged: controller.updateDailyGoal,
           min: 1,
           max: 20,
@@ -42,11 +42,12 @@ class NumberSettingsWidget extends StatelessWidget {
     BuildContext context, {
     required String title,
     required String subtitle,
-    required int value,
+    required int Function() currentValue,
     required Function(int) onChanged,
     required int min,
     required int max,
   }) {
+    final value = currentValue();
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -103,14 +104,20 @@ class NumberSettingsWidget extends StatelessWidget {
                     _buildAdjustButton(
                       context,
                       icon: Icons.remove,
-                      onTap: () => onChanged(value - 1),
+                      onTap: () {
+                        final current = currentValue();
+                        if (current > min) onChanged(current - 1);
+                      },
                       enabled: value > min,
                     ),
                     const SizedBox(width: 8),
                     _buildAdjustButton(
                       context,
                       icon: Icons.add,
-                      onTap: () => onChanged(value + 1),
+                      onTap: () {
+                        final current = currentValue();
+                        if (current < max) onChanged(current + 1);
+                      },
                       enabled: value < max,
                     ),
                   ],

@@ -37,7 +37,7 @@ class AppConstants {
   
   // Configuración de anuncios - DEPRECADO
   // Usar AdMobConfig en lib/core/config/admob_config.dart
-  static const String bannerAdUnitIdAndroid = 'ca-app-pub-9060321586438242/1042122189';
+  static const String bannerAdUnitIdAndroid = 'ca-app-pub-9060321586438242/1635859645';
   static const String bannerAdUnitIdIOS = 'ca-app-pub-9060321586438242/1042122189';
   
   static const String interstitialAdUnitIdAndroid = 'ca-app-pub-9060321586438242/8337431926';

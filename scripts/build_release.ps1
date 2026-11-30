@@ -1,5 +1,19 @@
-# Script para compilar versión de producción de Daily Focus
-# Uso: .\scripts\build_release.ps1 -type [apk|appbundle]
+<#
+.SYNOPSIS
+Compila Daily Focus en release; no publica ni certifica preparación para Google Play.
+.DESCRIPTION
+Ejecutar desde la raíz. Requiere Flutter/Java/Android configurados y firma release
+completa en android/key.properties. Gradle valida la firma antes de clean/pub get;
+no hay fallback a debug. Los errores nativos detienen el script con salida 1.
+.PARAMETER type
+apk, appbundle (predeterminado) o both. both detiene la secuencia si falla el APK.
+.PARAMETER clean
+Ejecuta flutter clean después de validar la firma.
+.PARAMETER analyze
+Añade --analyze-size solo al APK; no cambia el App Bundle ni ejecuta flutter analyze.
+.EXAMPLE
+.\scripts\build_release.ps1 -type both -clean
+#>
 
 param(
     [Parameter(Mandatory=$false)]
@@ -13,6 +27,24 @@ param(
     [switch]$analyze = $false
 )
 
+$ErrorActionPreference = 'Stop'
+
+# No dejar stdout nativo en el pipeline de las funciones Build-*:
+# una salida de texto junto a $false se evaluaría como éxito.
+function Invoke-NativeChecked {
+    param([string]$Command, [string[]]$Arguments, [string]$Step)
+    try {
+        & $Command @Arguments | Out-Host
+        if ($LASTEXITCODE -ne 0) {
+            Write-Host "❌ Falló: $Step (código $LASTEXITCODE). No continuar ni subir artefactos anteriores." -ForegroundColor Red
+            exit 1
+        }
+    } catch {
+        Write-Host "❌ No se pudo ejecutar: $Step. Revisa herramientas y entorno; no compartas credenciales." -ForegroundColor Red
+        exit 1
+    }
+}
+
 Write-Host "═══════════════════════════════════════════════" -ForegroundColor Cyan
 Write-Host "  Daily Focus - Build de Producción" -ForegroundColor Cyan
 Write-Host "═══════════════════════════════════════════════" -ForegroundColor Cyan
@@ -24,48 +56,33 @@ if (-not (Test-Path "pubspec.yaml")) {
     exit 1
 }
 
-# Verificar Flutter
-Write-Host "🔍 Verificando Flutter..." -ForegroundColor Yellow
-$flutterVersion = flutter --version 2>&1
-if ($LASTEXITCODE -ne 0) {
-    Write-Host "❌ Flutter no está instalado o no está en el PATH" -ForegroundColor Red
+# Rechazar ausencia de firma antes de ejecutar herramientas o modificar builds.
+if (-not (Test-Path "android/key.properties" -PathType Leaf)) {
+    Write-Host "❌ Falta android/key.properties. Configura storeFile, storePassword, keyAlias y keyPassword sin publicar sus valores. Release no admite firma debug." -ForegroundColor Red
     exit 1
 }
-Write-Host "✅ Flutter encontrado" -ForegroundColor Green
-Write-Host ""
 
-# Verificar keystore
-$keystorePath = "android/upload-keystore.jks"
-$keyPropertiesPath = "android/key.properties"
+Write-Host "🔍 Verificando Flutter..." -ForegroundColor Yellow
+Invoke-NativeChecked -Command 'flutter' -Arguments @('--version') -Step 'verificar Flutter'
 
-if (-not (Test-Path $keyPropertiesPath)) {
-    Write-Host "⚠️  ADVERTENCIA: No se encontró android/key.properties" -ForegroundColor Yellow
-    Write-Host "   La app se firmará con las claves de debug" -ForegroundColor Yellow
-    Write-Host ""
-} else {
-    Write-Host "✅ Configuración de firma encontrada" -ForegroundColor Green
-}
+# Reutilizar la validación Gradle: formato Java Properties y rutas idénticos al build.
+# No se presupone un nombre o una ubicación fija para el keystore.
+Write-Host "🔐 Validando configuración de firma release..." -ForegroundColor Yellow
+Invoke-NativeChecked -Command '.\android\gradlew.bat' -Arguments @('-p', 'android', ':app:validateReleaseSigning', '--console=plain') -Step 'validar firma release con Gradle (requiere Java y entorno Android/Flutter)'
+Write-Host "✅ Configuración de firma presente; certificado y contraseñas se verificarán al compilar" -ForegroundColor Green
 Write-Host ""
 
 # Limpiar build anterior si se solicita
 if ($clean) {
     Write-Host "🧹 Limpiando builds anteriores..." -ForegroundColor Yellow
-    flutter clean
-    if ($LASTEXITCODE -ne 0) {
-        Write-Host "❌ Error al limpiar" -ForegroundColor Red
-        exit 1
-    }
+    Invoke-NativeChecked -Command 'flutter' -Arguments @('clean') -Step 'limpiar builds'
     Write-Host "✅ Limpieza completada" -ForegroundColor Green
     Write-Host ""
 }
 
 # Obtener dependencias
 Write-Host "📦 Obteniendo dependencias..." -ForegroundColor Yellow
-flutter pub get
-if ($LASTEXITCODE -ne 0) {
-    Write-Host "❌ Error al obtener dependencias" -ForegroundColor Red
-    exit 1
-}
+Invoke-NativeChecked -Command 'flutter' -Arguments @('pub', 'get') -Step 'obtener dependencias'
 Write-Host "✅ Dependencias obtenidas" -ForegroundColor Green
 Write-Host ""
 
@@ -76,14 +93,9 @@ function Build-Apk {
     Write-Host ""
     
     if ($analyze) {
-        flutter build apk --release --analyze-size
+        Invoke-NativeChecked -Command 'flutter' -Arguments @('build', 'apk', '--release', '--analyze-size') -Step 'compilar APK con análisis de tamaño'
     } else {
-        flutter build apk --release
-    }
-    
-    if ($LASTEXITCODE -ne 0) {
-        Write-Host "❌ Error al compilar APK" -ForegroundColor Red
-        return $false
+        Invoke-NativeChecked -Command 'flutter' -Arguments @('build', 'apk', '--release') -Step 'compilar APK'
     }
     
     $apkPath = "build\app\outputs\flutter-apk\app-release.apk"
@@ -105,12 +117,7 @@ function Build-AppBundle {
     Write-Host "   Esto puede tomar varios minutos..." -ForegroundColor Gray
     Write-Host ""
     
-    flutter build appbundle --release
-    
-    if ($LASTEXITCODE -ne 0) {
-        Write-Host "❌ Error al compilar App Bundle" -ForegroundColor Red
-        return $false
-    }
+    Invoke-NativeChecked -Command 'flutter' -Arguments @('build', 'appbundle', '--release') -Step 'compilar App Bundle'
     
     $aabPath = "build\app\outputs\bundle\release\app-release.aab"
     if (Test-Path $aabPath) {
@@ -150,14 +157,14 @@ if ($success) {
     Write-Host "📝 Siguientes pasos:" -ForegroundColor Yellow
     Write-Host "   1. Prueba la build en un dispositivo real" -ForegroundColor White
     Write-Host "   2. Verifica que todas las funcionalidades trabajen" -ForegroundColor White
-    Write-Host "   3. Sube a Google Play Console si está listo" -ForegroundColor White
+    Write-Host "   3. Revisa docs/play-console-release.md antes de cualquier subida manual" -ForegroundColor White
     Write-Host ""
 } else {
     Write-Host "  ❌ BUILD FALLÓ" -ForegroundColor Red
     Write-Host "═══════════════════════════════════════════════" -ForegroundColor Cyan
     Write-Host ""
     Write-Host "💡 Consejos:" -ForegroundColor Yellow
-    Write-Host "   - Ejecuta: flutter clean && flutter pub get" -ForegroundColor White
+    Write-Host "   - No uses artefactos anteriores; corrige el error antes de volver a compilar" -ForegroundColor White
     Write-Host "   - Revisa los logs arriba para más detalles" -ForegroundColor White
     exit 1
 }

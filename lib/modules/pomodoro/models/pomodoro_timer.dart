@@ -43,14 +43,16 @@ class PomodoroTimer {
     );
   }
 
-  // Crear copia con cambios
+  static const Object _unchanged = Object();
+
+  // Crear copia con cambios; null permite limpiar los campos opcionales.
   PomodoroTimer copyWith({
     TimerState? state,
     int? totalSeconds,
     int? remainingSeconds,
     PomodoroType? type,
-    String? taskDescription,
-    DateTime? startTime,
+    Object? taskDescription = _unchanged,
+    Object? startTime = _unchanged,
     int? completedPomodoros,
     int? completedBreaks,
   }) {
@@ -59,8 +61,12 @@ class PomodoroTimer {
       totalSeconds: totalSeconds ?? this.totalSeconds,
       remainingSeconds: remainingSeconds ?? this.remainingSeconds,
       type: type ?? this.type,
-      taskDescription: taskDescription ?? this.taskDescription,
-      startTime: startTime ?? this.startTime,
+      taskDescription: identical(taskDescription, _unchanged)
+          ? this.taskDescription
+          : taskDescription as String?,
+      startTime: identical(startTime, _unchanged)
+          ? this.startTime
+          : startTime as DateTime?,
       completedPomodoros: completedPomodoros ?? this.completedPomodoros,
       completedBreaks: completedBreaks ?? this.completedBreaks,
     );
@@ -152,10 +158,13 @@ class PomodoroTimer {
   }
 
   // Obtener siguiente tipo de timer
-  PomodoroType get nextType {
+  PomodoroType get nextType => getNextType();
+
+  PomodoroType getNextType({int pomodorosUntilLongBreak = 4}) {
     if (type == PomodoroType.pomodoro) {
-      // Después de un Pomodoro, alternar entre descansos cortos y largos
-      return (completedPomodoros + 1) % 4 == 0 
+      // El contador del timer representa los pomodoros anteriores al actual.
+      final interval = pomodorosUntilLongBreak > 0 ? pomodorosUntilLongBreak : 4;
+      return (completedPomodoros + 1) % interval == 0
           ? PomodoroType.longBreak 
           : PomodoroType.shortBreak;
     } else {
@@ -169,8 +178,9 @@ class PomodoroTimer {
     required int pomodoroMinutes,
     required int shortBreakMinutes,
     required int longBreakMinutes,
+    int pomodorosUntilLongBreak = 4,
   }) {
-    switch (nextType) {
+    switch (getNextType(pomodorosUntilLongBreak: pomodorosUntilLongBreak)) {
       case PomodoroType.pomodoro:
         return pomodoroMinutes;
       case PomodoroType.shortBreak:
@@ -192,11 +202,18 @@ class PomodoroTimer {
         other.state == state &&
         other.totalSeconds == totalSeconds &&
         other.remainingSeconds == remainingSeconds &&
-        other.type == type;
+        other.type == type &&
+        other.taskDescription == taskDescription &&
+        other.startTime == startTime &&
+        other.completedPomodoros == completedPomodoros &&
+        other.completedBreaks == completedBreaks;
   }
 
   @override
   int get hashCode {
-    return Object.hash(state, totalSeconds, remainingSeconds, type);
+    return Object.hash(
+      state, totalSeconds, remainingSeconds, type,
+      taskDescription, startTime, completedPomodoros, completedBreaks,
+    );
   }
 }

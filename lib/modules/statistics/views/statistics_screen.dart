@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:fl_chart/fl_chart.dart';
+import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:intl/intl.dart';
 import '../../../core/services/ads_service.dart';
 import '../controllers/statistics_controller.dart';
@@ -41,6 +42,11 @@ class StatisticsScreen extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                // Fixed reserved space: loading never shifts statistics content.
+                // Kept away from navigation and action controls.
+                if (adsService != null) _buildBannerSlot(adsService),
+                const SizedBox(height: 20),
+
                 // Resumen del día
                 _buildTodaySummary(controller),
                 
@@ -61,15 +67,31 @@ class StatisticsScreen extends StatelessWidget {
                 
                 const SizedBox(height: 20),
                 
-                // Anuncio banner (discreto)
-                if (adsService != null)
-                  Center(child: adsService.buildStatisticsBannerAd()),
-                
                 const SizedBox(height: 90), // Espacio para la barra de navegación
               ],
             ),
           ),
         ),
+      ),
+    );
+  }
+
+  Widget _buildBannerSlot(AdsService service) {
+    return Center(
+      child: SizedBox(
+        width: AdSize.banner.width.toDouble(),
+        height: AdSize.banner.height.toDouble(),
+        child: LayoutBuilder(builder: (context, constraints) {
+          if (constraints.maxWidth < AdSize.banner.width) {
+            return const SizedBox.shrink();
+          }
+          return Obx(() {
+            final banner = service.statisticsBanner.value;
+            return banner == null
+                ? const SizedBox.shrink()
+                : AdWidget(key: ObjectKey(banner), ad: banner);
+          });
+        }),
       ),
     );
   }

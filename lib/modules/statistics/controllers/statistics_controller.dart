@@ -1,7 +1,6 @@
 import 'package:get/get.dart';
 import '../../../core/services/database_service.dart';
 import '../../pomodoro/controllers/pomodoro_controller.dart';
-import '../../pomodoro/models/pomodoro_timer.dart';
 
 class StatisticsController extends GetxController {
   // Inyección de dependencias lazy
@@ -13,8 +12,8 @@ class StatisticsController extends GetxController {
   final RxList<Map<String, dynamic>> _taskList = <Map<String, dynamic>>[].obs;
   final RxList<Map<String, dynamic>> _recentSessions = <Map<String, dynamic>>[].obs;
   
-  // Guardar referencia al último pomodoro completado para evitar recargas duplicadas
-  int _lastCompletedPomodoros = 0;
+  Worker? _sessionSavedWorker;
+  Future<void> _statisticsLoads = Future<void>.value();
   
   // Getters
   Map<String, dynamic> get todayStatistics => _todayStatistics;
@@ -33,21 +32,9 @@ class StatisticsController extends GetxController {
   void _setupListeners() {
     try {
       final pomodoroController = Get.find<PomodoroController>();
-      _lastCompletedPomodoros = pomodoroController.completedPomodorosToday;
-      
-      // Escuchar cambios en el timer - cuando cambia a completado, recargar
-      ever(pomodoroController.currentTimer.obs, (timer) {
-        final currentCompleted = pomodoroController.completedPomodorosToday;
-        
-        if (timer.state == TimerState.completed && 
-            currentCompleted > _lastCompletedPomodoros) {
-          _lastCompletedPomodoros = currentCompleted;
-          Get.log('📊 Estadísticas: Timer completado, recargando en 2s...');
-          // Delay pequeño para dar tiempo a que se guarde en la BD
-          Future.delayed(const Duration(seconds: 2), () {
-            loadStatistics();
-          });
-        }
+      // Escuchar la fuente real, emitida tras el insert de trabajo o descanso.
+      _sessionSavedWorker = ever<int>(pomodoroController.persistedSessionRevision, (_) {
+        if (!isClosed) loadStatistics();
       });
       
       Get.log('✅ Estadísticas: Listeners configurados');
@@ -56,14 +43,24 @@ class StatisticsController extends GetxController {
     }
   }
   
-  /// Cargar todas las estadísticas
-  Future<void> loadStatistics() async {
-    await Future.wait([
-      _loadTodayStatistics(),
-      _loadTaskDistribution(),
-      _loadTaskList(),
-      _loadRecentSessions(),
-    ]);
+  @override
+  void onClose() {
+    _sessionSavedWorker?.dispose();
+    super.onClose();
+  }
+
+  /// Serializar recargas para que una consulta anterior no pise la nueva sesión.
+  Future<void> loadStatistics() {
+    _statisticsLoads = _statisticsLoads.then((_) async {
+      if (isClosed) return;
+      await Future.wait([
+        _loadTodayStatistics(),
+        _loadTaskDistribution(),
+        _loadTaskList(),
+        _loadRecentSessions(),
+      ]);
+    });
+    return _statisticsLoads;
   }
   
   /// Cargar estadísticas del día actual
