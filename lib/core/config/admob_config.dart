@@ -23,7 +23,7 @@ class AdMobConfig {
   static const String _prodAppIdAndroid = 'ca-app-pub-9060321586438242~1420669787';
   static const String _prodAppIdIOS = 'ca-app-pub-9060321586438242~1420669787';
   
-  static const String _prodBannerAndroid = 'ca-app-pub-9060321586438242/1042122189';
+  static const String _prodBannerAndroid = 'ca-app-pub-9060321586438242/1635859645';
   static const String _prodBannerIOS = 'ca-app-pub-9060321586438242/1042122189';
   
 
