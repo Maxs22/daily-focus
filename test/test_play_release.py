@@ -40,6 +40,14 @@ class ReleaseTests(unittest.TestCase):
                             'type': 'service_account', 'client_email': 'fake@example.invalid',
                             'private_key': 'fake-key'}))
 
+    def test_release_12_metadata_matches_tag(self):
+        version_lines = [line for line in (ROOT / 'pubspec.yaml').read_text().splitlines()
+                         if line.startswith('version:')]
+        self.assertEqual(version_lines, ['version: 2.0.0+12'])
+        self.assertResult(self.cli('validate-tag', 'v2.0.0+12'),
+                          out='version_name=2.0.0\nversion_code=12\n')
+        self.assertEqual(self.files(), [])
+
     def test_tag_mapping_boundaries(self):
         for tag, out in [('v0.0.0+1', 'version_name=0.0.0\nversion_code=1\n'),
                          ('v2.10.3+2100000000', 'version_name=2.10.3\nversion_code=2100000000\n')]:
