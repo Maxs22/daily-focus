@@ -1,6 +1,7 @@
 import 'package:vibration/vibration.dart';
 import 'package:get/get.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import '../../modules/interval/models/interval_plan.dart';
 import 'storage_service.dart';
 
 /// Servicio para manejar sonidos y vibraciones del Pomodoro
@@ -124,6 +125,26 @@ class SoundService {
       if (_storage.enableVibration) {
         await vibrateBreak();
       }
+    }
+  }
+
+  /// Aviso del entrenamiento por intervalos.
+  /// Reutiliza los sonidos existentes; respeta los ajustes de sonido y vibración.
+  Future<void> playIntervalCue(IntervalCue cue) async {
+    switch (cue) {
+      case IntervalCue.countdown:
+        await playTickSound();
+        if (_storage.enableVibration) await vibrateButton();
+        break;
+      case IntervalCue.workStart:
+        await playStartSound();
+        break;
+      case IntervalCue.restStart:
+        await playBreakCompleteSound();
+        break;
+      case IntervalCue.finished:
+        await playPomodoroCompleteSound();
+        break;
     }
   }
 
