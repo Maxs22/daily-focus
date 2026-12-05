@@ -26,6 +26,7 @@ import 'modules/pomodoro/views/pomodoro_home_screen.dart';
 import 'modules/pomodoro/views/onboarding_screen.dart';
 import 'modules/statistics/views/statistics_screen.dart';
 import 'modules/settings/views/settings_screen.dart';
+import 'modules/interval/views/interval_home_screen.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -133,6 +134,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
   final List<Widget> _screens = [
     const PomodoroHomeScreen(),
     const StatisticsScreen(),
+    IntervalHomeScreen(),
     const SettingsScreen(),
   ];
 
@@ -163,6 +165,11 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
             icon: Iconsax.chart_copy,
             activeIcon: Iconsax.chart_copy,
             label: 'Estadísticas',
+          ),
+          LiquidGlassBottomBarItem(
+            icon: Iconsax.flash_1_copy,
+            activeIcon: Iconsax.flash_1_copy,
+            label: 'Intervalos',
           ),
           LiquidGlassBottomBarItem(
             icon: Iconsax.setting_2_copy,
