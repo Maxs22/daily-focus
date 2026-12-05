@@ -16,10 +16,13 @@ Status: planned (exploration done inline; explorer subagent failed with invalid_
 - T2 (S1,S2): Routine builder screen, presets, show-exercises toggle, persistence. Route: inline. Commit: 4be35f1, 46b416b
 - T3 (S4): Phase engine (prep/work/rest/rounds) and sounds via existing SoundService/audioplayers. Route: inline. Commit: a4937de, 2143701, 8dea2fe
 - T4 (S3): Workout screen with current/next exercise and 2-pose animation. Route: inline. Commit: 360f845, 5e8f14e
-- T5 (S4): Background execution (screen off) via Android foreground service. Risk: item 5. Route: inline, own commit. Commit: pending
+- T5 (S4): Background execution (screen off) via Android foreground service. Risk: item 5. Route: inline, own commit. Commit: none (blocked: needs user decision)
 - T6 (S5,S6): Interstitial after selection with frequency cap, rewarded option, new AdMob units, consent gating. Risk: item 5. Route: inline, own commit. Commit: af557ed
-- T7: Update Play Store data-safety declaration check, docs and help text. Route: inline. Commit: pending
+- T7: Update Play Store data-safety declaration check, docs and help text. Route: inline. Commit: 84138c5
 
 ## Log
 - L1: "si" (approving the plan after: "podemos agregar anuncios de pantalla completa..." and "armo el plan de implementacion del modo de intervalos incluyendo estos dos formatos?")
 - L2: Existing assets found: audioplayers, vibration, flutter_local_notifications, google_mobile_ads, sqflite, get_storage; no foreground-service or wakelock package yet. AdsService currently banner-only and gated by consent, first session, and Statistics visibility.
+- L3: Explorer and worker subagents failed with invalid_request (not retried); T4, T6 and T7 done inline.
+- L4: T5 blocked: foreground service needs a new dependency, an Android permission and a Play Console declaration; cannot be device-tested here. Decision pending from the user.
+- L5: Production AdMob unit IDs for interstitial and rewarded are not set; those ads stay disabled until ADMOB_INTERSTITIAL_ANDROID and ADMOB_REWARDED_ANDROID exist in .env.production. The rewarded ad has no UI button yet.
