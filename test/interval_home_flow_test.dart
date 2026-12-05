@@ -70,6 +70,63 @@ void main() {
     expect(find.byKey(const Key('start-button')), findsOneWidget);
   });
 
+  group('selection interstitial hook', () {
+    Future<List<String>> openWithHook(WidgetTester tester) async {
+      final events = <String>[];
+      await tester.pumpWidget(MaterialApp(
+        home: IntervalHomeScreen(
+          repository: RoutineRepository(MemoryStore()),
+          onSelectionConfirmed: () async => events.add('ad'),
+        ),
+      ));
+      return events;
+    }
+
+    testWidgets('runs once after Listo and before the summary opens',
+        (tester) async {
+      final events = await openWithHook(tester);
+      await tester.tap(find.byKey(const Key('create-routine')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('chip-squat')));
+      await tester.pump();
+      await tester.tap(find.byKey(const Key('done-button')));
+      await tester.pumpAndSettle();
+      expect(events, ['ad']);
+      expect(find.byKey(const Key('start-button')), findsOneWidget);
+    });
+
+    testWidgets('not on preset taps, not when backing out of the builder',
+        (tester) async {
+      final events = await openWithHook(tester);
+      await tester.tap(find.byKey(const Key('preset-tabata')));
+      await tester.pumpAndSettle();
+      expect(events, isEmpty);
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('create-routine')));
+      await tester.pumpAndSettle();
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      expect(events, isEmpty);
+    });
+
+    testWidgets('a failing ad hook never blocks the summary', (tester) async {
+      await tester.pumpWidget(MaterialApp(
+        home: IntervalHomeScreen(
+          repository: RoutineRepository(MemoryStore()),
+          onSelectionConfirmed: () async => throw StateError('ad failed'),
+        ),
+      ));
+      await tester.tap(find.byKey(const Key('create-routine')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('chip-squat')));
+      await tester.pump();
+      await tester.tap(find.byKey(const Key('done-button')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('start-button')), findsOneWidget);
+    });
+  });
+
   testWidgets('saved routines can be deleted', (tester) async {
     final repo = RoutineRepository(MemoryStore())
       ..save(IntervalRoutine(

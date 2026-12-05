@@ -76,6 +76,36 @@ class AdMobConfig {
     return !kReleaseMode || !id.startsWith('ca-app-pub-3940256099942544/');
   }
   
+  // ============================================
+  // Interstitial y recompensado
+  // ============================================
+  // Dev: IDs de prueba de Google. Producción: solo desde .env, SIN valor por
+  // defecto; si falta o es inválido la función queda deshabilitada.
+  static const String _devInterstitialAndroid =
+      'ca-app-pub-3940256099942544/1033173712';
+  static const String _devRewardedAndroid =
+      'ca-app-pub-3940256099942544/5224354917';
+
+  static String _fromEnv(String key) {
+    try {
+      return dotenv.get(key, fallback: '');
+    } catch (_) {
+      return '';
+    }
+  }
+
+  static String get interstitialIdAndroid => isDevelopment
+      ? _devInterstitialAndroid
+      : _fromEnv('ADMOB_INTERSTITIAL_ANDROID');
+
+  static String get rewardedIdAndroid => isDevelopment
+      ? _devRewardedAndroid
+      : _fromEnv('ADMOB_REWARDED_ANDROID');
+
+  static bool isValidInterstitialId(String id) => isValidBannerId(id);
+
+  static bool isValidRewardedId(String id) => isValidBannerId(id);
+
   /// Información del entorno actual
   static String get environmentInfo {
     return isDevelopment 

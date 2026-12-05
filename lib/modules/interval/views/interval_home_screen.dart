@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+
+import '../../../core/services/ads_service.dart';
 
 import '../models/interval_presets.dart';
 import '../models/interval_routine.dart';
@@ -9,11 +12,26 @@ import 'routine_builder_screen.dart';
 
 /// Entry point of the interval mode: presets, saved routines and the builder.
 class IntervalHomeScreen extends StatefulWidget {
-  IntervalHomeScreen({super.key, RoutineRepository? repository})
-      : repository =
-            repository ?? RoutineRepository(GetStorageRoutineStore());
+  IntervalHomeScreen({
+    super.key,
+    RoutineRepository? repository,
+    Future<void> Function()? onSelectionConfirmed,
+  })  : repository =
+            repository ?? RoutineRepository(GetStorageRoutineStore()),
+        onSelectionConfirmed =
+            onSelectionConfirmed ?? _showSelectionInterstitial;
 
   final RoutineRepository repository;
+
+  /// Runs once the user confirms an exercise selection (after "Listo"), and
+  /// before the summary opens. Never runs for presets, saved routines, a
+  /// cancelled builder, the Start button or during a workout.
+  final Future<void> Function() onSelectionConfirmed;
+
+  static Future<void> _showSelectionInterstitial() async {
+    if (!Get.isRegistered<AdsService>()) return;
+    await Get.find<AdsService>().showSelectionInterstitial();
+  }
 
   @override
   State<IntervalHomeScreen> createState() => _IntervalHomeScreenState();
@@ -35,12 +53,22 @@ class _IntervalHomeScreenState extends State<IntervalHomeScreen> {
   }
 
   Future<void> _create() async {
+    if (Get.isRegistered<AdsService>()) {
+      // Warm up the interstitial while the user picks exercises.
+      Get.find<AdsService>().preloadInterstitial();
+    }
     final routine = await Navigator.of(context).push<IntervalRoutine>(
       MaterialPageRoute(builder: (_) => const RoutineBuilderScreen()),
     );
     if (routine == null || !mounted) return;
     widget.repository.save(routine);
     setState(() => _saved = widget.repository.list());
+    try {
+      await widget.onSelectionConfirmed();
+    } catch (_) {
+      // An ad problem must never block the user from continuing.
+    }
+    if (!mounted) return;
     _open(routine);
   }
 

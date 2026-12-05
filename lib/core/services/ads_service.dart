@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:get/get.dart';
 import '../config/admob_config.dart';
+import 'interstitial_frequency_cap.dart';
 import 'storage_service.dart';
 
 /// Only the selected Statistics tab may own a banner. Preference is not consent.
@@ -194,8 +195,145 @@ class AdsService with WidgetsBindingObserver {
 
   bool get adsEnabled => _storage.adsEnabled;
 
+  // ---- Interstitial (after the interval routine selection) and rewarded ----
+  // debugPrint stays active in release; messages never include unit IDs.
+  void _fullScreenLog(String message) =>
+      debugPrint('[DailyFocusAds] $message');
+
+  final InterstitialFrequencyCap _cap = InterstitialFrequencyCap();
+  InterstitialAd? _interstitial;
+  bool _interstitialLoading = false;
+
+  bool get _fullScreenAllowed =>
+      _supported &&
+      defaultTargetPlatform == TargetPlatform.android &&
+      !_disposed &&
+      _started &&
+      _foreground &&
+      _consentReady &&
+      !privacyBusy.value &&
+      _storage.adsEnabled;
+
+  /// Loads an interstitial in the background. Never throws, never blocks.
+  Future<void> preloadInterstitial() async {
+    if (!_fullScreenAllowed || _interstitial != null || _interstitialLoading) {
+      return;
+    }
+    final unitId = AdMobConfig.interstitialIdAndroid;
+    if (!AdMobConfig.isValidInterstitialId(unitId)) return;
+    _interstitialLoading = true;
+    try {
+      if (!await ConsentInformation.instance.canRequestAds()) return;
+      _initialization ??= MobileAds.instance.initialize();
+      await _initialization;
+      await InterstitialAd.load(
+        adUnitId: unitId,
+        request: const AdRequest(),
+        adLoadCallback: InterstitialAdLoadCallback(
+          onAdLoaded: (ad) {
+            if (_disposed) {
+              ad.dispose();
+            } else {
+              _interstitial = ad;
+            }
+          },
+          onAdFailedToLoad: (error) => _fullScreenLog(
+            'Interstitial load failed: code=${error.code}',
+          ),
+        ),
+      );
+    } catch (error) {
+      _fullScreenLog('Interstitial preload failed: $error');
+    } finally {
+      _interstitialLoading = false;
+    }
+  }
+
+  /// Call once when the user confirms an exercise selection. Completes when
+  /// the ad is dismissed, or immediately when nothing is shown. Never throws.
+  Future<void> showSelectionInterstitial() async {
+    try {
+      _cap.registerRoutine();
+      final ad = _interstitial;
+      final allowed = _fullScreenAllowed &&
+          _cap.shouldShow(
+            isFirstSession: _firstSession,
+            adsEnabled: _storage.adsEnabled,
+            consentReady: _consentReady,
+          );
+      if (!allowed || ad == null) {
+        unawaited(preloadInterstitial());
+        return;
+      }
+      _interstitial = null;
+      final done = Completer<void>();
+      ad.fullScreenContentCallback = FullScreenContentCallback(
+        onAdShowedFullScreenContent: (_) => _cap.markShown(),
+        onAdDismissedFullScreenContent: (shown) {
+          shown.dispose();
+          if (!done.isCompleted) done.complete();
+        },
+        onAdFailedToShowFullScreenContent: (shown, error) {
+          _fullScreenLog('Interstitial show failed: code=${error.code}');
+          shown.dispose();
+          if (!done.isCompleted) done.complete();
+        },
+      );
+      await ad.show();
+      await done.future.timeout(const Duration(minutes: 2), onTimeout: () {});
+      unawaited(preloadInterstitial());
+    } catch (error) {
+      _fullScreenLog('Interstitial flow failed: $error');
+    }
+  }
+
+  /// Optional rewarded ad. Returns true only when the reward was earned.
+  /// Opt-in by the caller (the user taps a button); never automatic.
+  Future<bool> showRewarded() async {
+    try {
+      if (!_fullScreenAllowed) return false;
+      final unitId = AdMobConfig.rewardedIdAndroid;
+      if (!AdMobConfig.isValidRewardedId(unitId)) return false;
+      if (!await ConsentInformation.instance.canRequestAds()) return false;
+      _initialization ??= MobileAds.instance.initialize();
+      await _initialization;
+      final loaded = Completer<RewardedAd?>();
+      await RewardedAd.load(
+        adUnitId: unitId,
+        request: const AdRequest(),
+        rewardedAdLoadCallback: RewardedAdLoadCallback(
+          onAdLoaded: (ad) => loaded.complete(ad),
+          onAdFailedToLoad: (_) => loaded.complete(null),
+        ),
+      );
+      final ad = await loaded.future
+          .timeout(const Duration(seconds: 10), onTimeout: () => null);
+      if (ad == null) return false;
+      var earned = false;
+      final dismissed = Completer<void>();
+      ad.fullScreenContentCallback = FullScreenContentCallback(
+        onAdDismissedFullScreenContent: (shown) {
+          shown.dispose();
+          if (!dismissed.isCompleted) dismissed.complete();
+        },
+        onAdFailedToShowFullScreenContent: (shown, _) {
+          shown.dispose();
+          if (!dismissed.isCompleted) dismissed.complete();
+        },
+      );
+      await ad.show(onUserEarnedReward: (_, __) => earned = true);
+      await dismissed.future.timeout(const Duration(minutes: 2), onTimeout: () {});
+      return earned;
+    } catch (error) {
+      _fullScreenLog('Rewarded flow failed: $error');
+      return false;
+    }
+  }
+
   void dispose() {
     _disposed = true;
+    _interstitial?.dispose();
+    _interstitial = null;
     WidgetsBinding.instance.removeObserver(this);
     _invalidateBanner();
   }
