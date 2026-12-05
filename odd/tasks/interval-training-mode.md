@@ -17,7 +17,7 @@ Status: planned (exploration done inline; explorer subagent failed with invalid_
 - T3 (S4): Phase engine (prep/work/rest/rounds) and sounds via existing SoundService/audioplayers. Route: inline. Commit: a4937de, 2143701, 8dea2fe
 - T4 (S3): Workout screen with current/next exercise and 2-pose animation. Route: inline. Commit: 360f845, 5e8f14e
 - T5 (S4): Background execution (screen off) via Android foreground service. Risk: item 5. Route: inline, own commit. Commit: pending
-- T6 (S5,S6): Interstitial after selection with frequency cap, rewarded option, new AdMob units, consent gating. Risk: item 5. Route: inline, own commit. Commit: pending
+- T6 (S5,S6): Interstitial after selection with frequency cap, rewarded option, new AdMob units, consent gating. Risk: item 5. Route: inline, own commit. Commit: af557ed
 - T7: Update Play Store data-safety declaration check, docs and help text. Route: inline. Commit: pending
 
 ## Log
