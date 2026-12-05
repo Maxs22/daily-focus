@@ -44,6 +44,7 @@ void main() {
     expect(find.byKey(const Key('current-exercise')), findsOneWidget);
     expect(find.text('Sentadillas'), findsOneWidget);
     expect(find.text('Sigue: Plancha'), findsOneWidget);
+    expect(find.byKey(const Key('pose-painter')), findsOneWidget);
     await tester.pumpWidget(const SizedBox()); // dispose engine timer
   });
 
@@ -56,6 +57,8 @@ void main() {
     expect(find.byKey(const Key('current-exercise')), findsNothing);
     expect(find.byKey(const Key('next-exercise')), findsNothing);
     expect(find.textContaining('Sentadillas'), findsNothing);
+    expect(find.byKey(const Key('pose-painter')), findsNothing);
+    expect(find.byKey(const Key('pose-fallback')), findsNothing);
     await tester.pumpWidget(const SizedBox());
   });
 

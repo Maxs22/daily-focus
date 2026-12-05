@@ -5,6 +5,7 @@ import '../models/exercise_library.dart';
 import '../models/interval_plan.dart';
 import '../models/interval_routine.dart';
 import '../services/interval_engine.dart';
+import 'widgets/exercise_pose_widget.dart';
 
 typedef CuePlayer = void Function(IntervalCue cue);
 
@@ -162,6 +163,11 @@ class _IntervalWorkoutScreenState extends State<IntervalWorkoutScreen> {
               key: const Key('current-exercise'),
               textAlign: TextAlign.center,
               style: theme.textTheme.headlineMedium),
+          const SizedBox(height: 8),
+          ExercisePoseWidget(
+            exerciseId: exercise.id as String,
+            animating: _engine.isRunning && segment.phase == IntervalPhase.work,
+          ),
           const SizedBox(height: 8),
           Text(exercise.description as String, textAlign: TextAlign.center),
         ],
