@@ -139,7 +139,7 @@ class _IntervalWorkoutScreenState extends State<IntervalWorkoutScreen> {
           child: Padding(
             padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
             child: !_started
-                ? _summary(theme)
+                ? SizedBox(width: double.infinity, child: _summary(theme))
                 : _live(theme, segment, exercise, next),
           ),
         ),

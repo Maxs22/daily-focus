@@ -228,4 +228,25 @@ void main() {
     expect(find.byKey(const Key('toggle-button')), findsNothing);
     expect(find.byKey(const Key('finish-back-button')), findsOneWidget);
   });
+
+  testWidgets('pre-start summary is horizontally centered', (tester) async {
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    // Narrow text, like on a phone, so the content does not fill the width.
+    await tester.pumpWidget(MaterialApp(
+      builder: (context, child) => MediaQuery(
+        data: MediaQuery.of(context)
+            .copyWith(textScaler: const TextScaler.linear(.3)),
+        child: child!,
+      ),
+      home: IntervalWorkoutScreen(routine: routine(), onCue: (_) {}),
+    ));
+    final screenCenter = tester.getSize(find.byType(Scaffold)).width / 2;
+    for (final key in ['start-button', 'summary-total']) {
+      expect(tester.getCenter(find.byKey(Key(key))).dx,
+          closeTo(screenCenter, 0.5),
+          reason: key);
+    }
+  });
 }
