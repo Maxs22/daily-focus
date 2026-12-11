@@ -1,6 +1,8 @@
+import 'package:audioplayers/audioplayers.dart';
 import 'package:vibration/vibration.dart';
 import 'package:get/get.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import '../../modules/interval/models/interval_cue_sounds.dart';
 import '../../modules/interval/models/interval_plan.dart';
 import 'storage_service.dart';
 
@@ -128,22 +130,58 @@ class SoundService {
     }
   }
 
-  /// Aviso del entrenamiento por intervalos.
-  /// Reutiliza los sonidos existentes; respeta los ajustes de sonido y vibración.
+  // One player per cue so a countdown beep never cuts a phase sound.
+  final Map<IntervalCue, AudioPlayer> _cuePlayers = {};
+
+  // Short sound effect that lowers other audio (music) instead of stopping it.
+  static final AudioContext _cueAudioContext = AudioContext(
+    android: const AudioContextAndroid(
+      contentType: AndroidContentType.sonification,
+      usageType: AndroidUsageType.assistanceSonification,
+      audioFocus: AndroidAudioFocus.gainTransientMayDuck,
+    ),
+    iOS: AudioContextIOS(
+      category: AVAudioSessionCategory.playback,
+      options: const {AVAudioSessionOptions.duckOthers},
+    ),
+  );
+
+  Future<AudioPlayer> _cuePlayer(IntervalCue cue) async {
+    final existing = _cuePlayers[cue];
+    if (existing != null) return existing;
+    final player = AudioPlayer();
+    await player.setAudioContext(_cueAudioContext);
+    await player.setReleaseMode(ReleaseMode.stop);
+    _cuePlayers[cue] = player;
+    return player;
+  }
+
+  /// Aviso del entrenamiento por intervalos: beep corto en la cuenta 3-2-1,
+  /// tono largo al empezar el ejercicio, doble tono al descansar y melodía
+  /// al terminar. Respeta los ajustes de sonido y vibración.
   Future<void> playIntervalCue(IntervalCue cue) async {
+    if (_storage.playSounds) {
+      try {
+        final player = await _cuePlayer(cue);
+        await player.stop();
+        await player.play(AssetSource(intervalCueSound(cue)), volume: 1.0);
+      } catch (e) {
+        Get.log('Error al reproducir aviso de intervalo: $e');
+      }
+    }
+    if (!_storage.enableVibration) return;
     switch (cue) {
       case IntervalCue.countdown:
-        await playTickSound();
-        if (_storage.enableVibration) await vibrateButton();
+        await vibrateButton();
         break;
       case IntervalCue.workStart:
-        await playStartSound();
+        await vibrateStart();
         break;
       case IntervalCue.restStart:
-        await playBreakCompleteSound();
+        await vibrateBreak();
         break;
       case IntervalCue.finished:
-        await playPomodoroCompleteSound();
+        await vibratePomodoro();
         break;
     }
   }
