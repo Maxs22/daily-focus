@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:daily_focus/core/widgets/app_button.dart';
 
 class TaskDialog extends StatefulWidget {
   final String? currentTask;
@@ -80,11 +81,12 @@ class _TaskDialogState extends State<TaskDialog> {
         ],
       ),
       actions: [
-        TextButton(
+        AppButton.text(
+          label: 'Cancelar',
           onPressed: () => Get.back(),
-          child: const Text('Cancelar'),
         ),
-        FilledButton(
+        AppButton.primary(
+          label: 'Iniciar',
           onPressed: () {
             if (_isCommonPomodoro) {
               Get.back(result: null); // Sin tarea
@@ -98,7 +100,6 @@ class _TaskDialogState extends State<TaskDialog> {
               );
             }
           },
-          child: const Text('Iniciar'),
         ),
       ],
     );

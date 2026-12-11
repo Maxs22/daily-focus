@@ -1,3 +1,4 @@
+import 'package:daily_focus/core/widgets/app_button.dart';
 import 'package:daily_focus/modules/interval/models/interval_routine.dart';
 import 'package:daily_focus/modules/interval/services/routine_repository.dart';
 import 'package:daily_focus/modules/interval/views/interval_home_screen.dart';
@@ -32,7 +33,7 @@ void main() {
     await openHome(tester);
     await tester.tap(find.byKey(const Key('create-routine')));
     await tester.pumpAndSettle();
-    FilledButton done() => tester.widget<FilledButton>(find.byKey(const Key('done-button')));
+    AppButton done() => tester.widget<AppButton>(find.byKey(const Key('done-button')));
     expect(done().onPressed, isNull);
     await tester.tap(find.byKey(const Key('chip-plank')));
     await tester.pump();
@@ -48,7 +49,7 @@ void main() {
     await tester.pump();
     expect(find.byKey(const Key('chip-plank')), findsNothing);
     expect(
-        tester.widget<FilledButton>(find.byKey(const Key('done-button'))).onPressed,
+        tester.widget<AppButton>(find.byKey(const Key('done-button'))).onPressed,
         isNotNull);
   });
 

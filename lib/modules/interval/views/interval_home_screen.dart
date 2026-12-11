@@ -9,6 +9,7 @@ import '../services/get_storage_routine_store.dart';
 import '../services/routine_repository.dart';
 import 'interval_workout_screen.dart';
 import 'routine_builder_screen.dart';
+import 'package:daily_focus/core/widgets/app_button.dart';
 
 /// Entry point of the interval mode: presets, saved routines and the builder.
 class IntervalHomeScreen extends StatefulWidget {
@@ -85,11 +86,12 @@ class _IntervalHomeScreenState extends State<IntervalHomeScreen> {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 100),
         children: [
-          FilledButton.icon(
+          AppButton.primary(
             key: const Key('create-routine'),
+            label: 'Armar rutina',
+            icon: Icons.add,
+            isExpanded: true,
             onPressed: _create,
-            icon: const Icon(Icons.add),
-            label: const Text('Armar rutina'),
           ),
           const SizedBox(height: 16),
           Text('Rutinas listas', style: theme.textTheme.titleMedium),

@@ -8,6 +8,7 @@ import '../models/interval_routine.dart';
 import '../services/interval_engine.dart';
 import 'widgets/exercise_pose_widget.dart';
 import 'widgets/phase_ring.dart';
+import 'package:daily_focus/core/widgets/app_button.dart';
 
 typedef CuePlayer = void Function(IntervalCue cue);
 
@@ -87,13 +88,14 @@ class _IntervalWorkoutScreenState extends State<IntervalWorkoutScreen> {
         title: const Text('¿Salir del entrenamiento?'),
         content: const Text('Vas a perder el progreso de esta sesión.'),
         actions: [
-          TextButton(
+          AppButton.text(
+            label: 'Seguir',
             onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('Seguir'),
           ),
-          FilledButton(
+          AppButton.primary(
+            label: 'Salir',
+            isDestructive: true,
             onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('Salir'),
           ),
         ],
       ),
@@ -165,13 +167,14 @@ class _IntervalWorkoutScreenState extends State<IntervalWorkoutScreen> {
           ),
         ],
         const SizedBox(height: 32),
-        FilledButton(
+        AppButton.primary(
           key: const Key('start-button'),
+          label: 'Comenzar',
+          icon: Icons.play_arrow_rounded,
           onPressed: () {
             setState(() => _started = true);
             _engine.start();
           },
-          child: const Text('Comenzar'),
         ),
       ],
     );
@@ -192,9 +195,9 @@ class _IntervalWorkoutScreenState extends State<IntervalWorkoutScreen> {
                 key: const Key('finished-title'),
                 style: theme.textTheme.displayMedium),
             const SizedBox(height: 24),
-            FilledButton(
+            AppButton.primary(
+              label: 'Volver',
               onPressed: () => Navigator.of(context).pop(),
-              child: const Text('Volver'),
             ),
           ],
         ),

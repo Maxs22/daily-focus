@@ -8,6 +8,7 @@ import 'widgets/pomodoro_timer_widget.dart';
 import 'widgets/pomodoro_controls_widget.dart';
 import 'widgets/pomodoro_progress_widget.dart';
 import 'widgets/task_title_widget.dart';
+import 'package:daily_focus/core/widgets/app_button.dart';
 
 class PomodoroHomeScreen extends StatelessWidget {
   const PomodoroHomeScreen({super.key});
@@ -162,32 +163,22 @@ class PomodoroHomeScreen extends StatelessWidget {
         ),
         actions: [
           // Cancelar timer y salir
-          TextButton.icon(
+          AppButton.text(
+            label: 'Cancelar Timer',
+            icon: Iconsax.close_circle_copy,
+            isDestructive: true,
             onPressed: () {
               controller.stopTimer();
               Navigator.of(dialogContext).pop(true);
             },
-            icon: Icon(
-              Iconsax.close_circle_copy,
-              size: 18,
-              color: Get.theme.colorScheme.error,
-            ),
-            label: Text(
-              'Cancelar Timer',
-              style: TextStyle(color: Get.theme.colorScheme.error),
-            ),
           ),
           // Continuar en background
-          ElevatedButton.icon(
+          AppButton.primary(
+            label: 'Continuar en Background',
+            icon: Iconsax.play_circle_copy,
             onPressed: () {
               Navigator.of(dialogContext).pop(true);
             },
-            icon: const Icon(Iconsax.play_circle_copy, size: 18),
-            label: const Text('Continuar en Background'),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Get.theme.colorScheme.primary,
-              foregroundColor: Get.theme.colorScheme.onPrimary,
-            ),
           ),
         ],
         actionsAlignment: MainAxisAlignment.spaceBetween,

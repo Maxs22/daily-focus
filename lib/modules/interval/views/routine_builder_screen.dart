@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../models/exercise_library.dart';
 import '../models/interval_routine.dart';
+import 'package:daily_focus/core/widgets/app_button.dart';
 
 /// Lets the user pick exercises and timings. "Listo" returns the routine to
 /// the caller; saving and starting are the caller's job.
@@ -129,8 +130,10 @@ class _RoutineBuilderScreenState extends State<RoutineBuilderScreen> {
       bottomNavigationBar: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(16),
-          child: FilledButton(
+          child: AppButton.primary(
             key: const Key('done-button'),
+            label: 'Listo',
+            isExpanded: true,
             onPressed: _canFinish
                 ? () => Navigator.of(context).pop(IntervalRoutine(
                       name: _name.text.trim(),
@@ -142,7 +145,6 @@ class _RoutineBuilderScreenState extends State<RoutineBuilderScreen> {
                       showExercises: _show,
                     ))
                 : null,
-            child: const Text('Listo'),
           ),
         ),
       ),
