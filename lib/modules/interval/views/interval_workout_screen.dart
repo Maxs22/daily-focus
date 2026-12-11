@@ -6,6 +6,7 @@ import '../models/exercise_library.dart';
 import '../models/interval_plan.dart';
 import '../models/interval_routine.dart';
 import '../services/interval_engine.dart';
+import 'widgets/completion_badge.dart';
 import 'widgets/exercise_pose_widget.dart';
 import 'widgets/phase_ring.dart';
 import 'package:daily_focus/core/widgets/app_button.dart';
@@ -259,7 +260,6 @@ class _IntervalWorkoutScreenState extends State<IntervalWorkoutScreen> {
   }
 
   Widget _finishedView(ThemeData theme) {
-    final scheme = theme.colorScheme;
     return Column(
       children: [
         Expanded(
@@ -268,20 +268,7 @@ class _IntervalWorkoutScreenState extends State<IntervalWorkoutScreen> {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Container(
-                    key: const Key('finished-badge'),
-                    width: 140,
-                    height: 140,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      gradient: RadialGradient(colors: [
-                        scheme.primary.withValues(alpha: .35),
-                        scheme.primary.withValues(alpha: 0),
-                      ]),
-                    ),
-                    child: Icon(Icons.verified_rounded,
-                        size: 88, color: scheme.primary),
-                  ),
+                  const CompletionBadge(key: Key('finished-badge')),
                   const SizedBox(height: 16),
                   Text(
                     '¡Entrenamiento completo!',
