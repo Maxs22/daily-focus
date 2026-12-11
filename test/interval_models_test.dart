@@ -20,6 +20,12 @@ void main() {
           'Plancha con toque de hombro');
     });
 
+    test('includes alternating rope waves and step jumps', () {
+      expect(ExerciseLibrary.byId('rope_waves')?.name,
+          'Ondas alternas con cuerda');
+      expect(ExerciseLibrary.byId('step_jumps')?.name, 'Saltos al step');
+    });
+
     test('byId resolves known ids and returns null for unknown ones', () {
       final first = ExerciseLibrary.all.first;
       expect(ExerciseLibrary.byId(first.id), same(first));

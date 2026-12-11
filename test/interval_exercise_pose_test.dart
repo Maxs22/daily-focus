@@ -68,4 +68,11 @@ void main() {
       seen[signature] = e.id;
     }
   });
+
+  test('equipment exercises draw their equipment', () {
+    for (final id in ['rope_waves', 'step_jumps', 'tricep_dips']) {
+      expect(exercisePropFor(id), isNotNull, reason: id);
+    }
+    expect(exercisePropFor('squat'), isNull);
+  });
 }

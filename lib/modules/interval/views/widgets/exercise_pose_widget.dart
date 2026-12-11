@@ -118,6 +118,21 @@ final _crabB = _pose(_o(.28, .52), _o(.33, .61), _o(.60, .62),
     _o(.36, .74), _o(.38, .86), _o(.32, .76), _o(.30, .90),
     _o(.76, .59), _o(.80, .90), _o(.80, .62), _o(.88, .86));
 
+// Battle ropes: athletic half squat, arms alternating up and down.
+final _ropesA = _pose(_o(.50, .22), _o(.47, .33), _o(.36, .60),
+    _o(.58, .34), _o(.70, .28), _o(.56, .46), _o(.68, .54),
+    _o(.52, .72), _o(.50, .95), _o(.47, .74), _o(.40, .95));
+final _ropesB = _pose(_o(.50, .23), _o(.47, .34), _o(.36, .61),
+    _o(.57, .46), _o(.69, .54), _o(.58, .35), _o(.70, .29),
+    _o(.52, .73), _o(.50, .95), _o(.47, .75), _o(.40, .95));
+// Step jumps: crouch in front of the step, then land on top of it.
+final _stepCrouch = _pose(_o(.40, .33), _o(.34, .42), _o(.20, .66),
+    _o(.26, .52), _o(.16, .58), _o(.24, .53), _o(.14, .60),
+    _o(.40, .70), _o(.36, .95), _o(.38, .72), _o(.31, .95));
+final _stepLand = _pose(_o(.76, .21), _o(.71, .31), _o(.62, .56),
+    _o(.82, .35), _o(.94, .33), _o(.80, .37), _o(.92, .36),
+    _o(.80, .59), _o(.76, .78), _o(.78, .61), _o(.71, .78));
+
 // Lying on the back, head to the left.
 final _bridgeDown = _pose(_o(.12, .84), _o(.22, .87), _o(.52, .88),
     _o(.34, .92), _o(.46, .93), _o(.33, .92), _o(.45, .93),
@@ -151,7 +166,29 @@ final Map<String, List<_P>> _poses = {
   'superman': [_supermanDown, _supermanUp],
   'crab_walk': [_crabA, _crabB],
   'shoulder_taps': [_plankHigh, _shoulderTap],
+  'rope_waves': [_ropesA, _ropesB],
+  'step_jumps': [_stepCrouch, _stepLand],
 };
+
+/// Equipment drawn behind the figure, in the unit square.
+enum _PropKind { box, ropes }
+
+class ExerciseProp {
+  const ExerciseProp._(this._kind, [this._rect]);
+
+  final _PropKind _kind;
+  final Rect? _rect;
+}
+
+const Map<String, ExerciseProp> _props = {
+  'step_jumps': ExerciseProp._(_PropKind.box, Rect.fromLTRB(.58, .79, .96, .96)),
+  'tricep_dips': ExerciseProp._(_PropKind.box, Rect.fromLTRB(.10, .63, .36, .96)),
+  'rope_waves': ExerciseProp._(_PropKind.ropes),
+};
+
+/// Equipment drawn with [exerciseId], or null for bodyweight exercises.
+@visibleForTesting
+ExerciseProp? exercisePropFor(String exerciseId) => _props[exerciseId];
 
 /// The two poses of [exerciseId], or null when it has no drawing.
 @visibleForTesting
@@ -232,6 +269,7 @@ class _ExercisePoseWidgetState extends State<ExercisePoseWidget>
             Curves.easeInOut.transform(_controller.value),
             near,
             far,
+            _props[widget.exerciseId],
           ),
         ),
       ),
@@ -240,13 +278,14 @@ class _ExercisePoseWidgetState extends State<ExercisePoseWidget>
 }
 
 class _FigurePainter extends CustomPainter {
-  _FigurePainter(this.a, this.b, this.t, this.near, this.far);
+  _FigurePainter(this.a, this.b, this.t, this.near, this.far, this.prop);
 
   final _P a;
   final _P b;
   final double t;
   final Color near;
   final Color far;
+  final ExerciseProp? prop;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -290,6 +329,8 @@ class _FigurePainter extends CustomPainter {
         ..maskFilter = MaskFilter.blur(BlurStyle.normal, .02 * s),
     );
 
+    _paintProp(canvas, size, s, handN, handF);
+
     // Far limbs first, darker, so the body reads in depth.
     chain([hip, kneeF, footF], far, .105);
     chain([neck, elbowF, handF], far, .08);
@@ -302,6 +343,59 @@ class _FigurePainter extends CustomPainter {
     chain([neck, elbowN, handN], near, .085);
     // Head.
     canvas.drawCircle(head, .08 * s, Paint()..color = near);
+  }
+
+  void _paintProp(
+      Canvas canvas, Size size, double s, Offset handN, Offset handF) {
+    final p = prop;
+    if (p == null) return;
+    final equipment = Color.lerp(far, Colors.black, .35)!;
+    switch (p._kind) {
+      case _PropKind.box:
+        final r = p._rect!;
+        canvas.drawRRect(
+          RRect.fromRectAndRadius(
+            Rect.fromLTRB(r.left * size.width, r.top * size.height,
+                r.right * size.width, r.bottom * size.height),
+            Radius.circular(.03 * s),
+          ),
+          Paint()..color = equipment,
+        );
+        break;
+      case _PropKind.ropes:
+        // One rope per hand, waving towards an anchor on the right.
+        final anchor = Offset(size.width * .99, size.height * .62);
+        for (final (hand, color, phase) in [
+          (handF, equipment, 1.0),
+          (handN, Color.lerp(near, Colors.black, .3)!, -1.0),
+        ]) {
+          final mid = Offset.lerp(hand, anchor, .5)!;
+          final amp = .09 * s * phase * (t * 2 - 1);
+          final path = Path()
+            ..moveTo(hand.dx, hand.dy)
+            ..quadraticBezierTo(
+              Offset.lerp(hand, mid, .5)!.dx,
+              Offset.lerp(hand, mid, .5)!.dy - amp,
+              mid.dx,
+              mid.dy,
+            )
+            ..quadraticBezierTo(
+              Offset.lerp(mid, anchor, .5)!.dx,
+              Offset.lerp(mid, anchor, .5)!.dy + amp,
+              anchor.dx,
+              anchor.dy,
+            );
+          canvas.drawPath(
+            path,
+            Paint()
+              ..color = color
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = .035 * s
+              ..strokeCap = StrokeCap.round,
+          );
+        }
+        break;
+    }
   }
 
   @override

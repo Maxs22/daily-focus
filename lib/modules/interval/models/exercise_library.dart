@@ -1,6 +1,7 @@
 import 'exercise.dart';
 
-/// Built-in bodyweight exercise library (own text, no external assets).
+/// Built-in exercise library, mostly bodyweight (own text, no external
+/// assets). Equipment exercises draw their equipment in the figure.
 class ExerciseLibrary {
   ExerciseLibrary._();
 
@@ -130,6 +131,20 @@ class ExerciseLibrary {
       description:
           'En plancha alta con las manos bajo los hombros, toca el hombro '
           'contrario alternando las manos, sin girar la cadera.',
+    ),
+    Exercise(
+      id: 'rope_waves',
+      name: 'Ondas alternas con cuerda',
+      description:
+          'Semisentadilla con una punta de la cuerda en cada mano; sube y '
+          'baja los brazos alternándolos rápido para formar ondas.',
+    ),
+    Exercise(
+      id: 'step_jumps',
+      name: 'Saltos al step',
+      description:
+          'Frente al step, flexiona las rodillas y salta con los dos pies '
+          'arriba; aterriza suave y baja con control.',
     ),
   ];
 
