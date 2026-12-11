@@ -23,9 +23,9 @@ Status: planned (exploration done inline; explorer subagent failed with invalid_
 - T7: Update Play Store data-safety declaration check, docs and help text. Route: inline. Commit: 84138c5
 - T8 (S9): Audible interval beeps (own WAV assets via audioplayers, ducking music). Route: inline. Commit: ce64074
 - T9 (S8): Workout screen redesign: ring, round bar, big controls, rest next-card, close confirm, info sheet. Route: inline. Commit: a84e9d1
-- T10 (S8): Completion summary screen. Route: inline. Status: todo
-- T11 (S8): Interval home routine cards (play + total). Route: inline. Status: todo
-- T12 (S8): Routine builder UX (bigger chips, fixed empty Listo button). Route: inline. Status: todo
+- T10 (S8): Completion summary screen + drawn badge. Route: inline. Commit: 3238b32, dd27b19
+- T11 (S8): Interval home routine cards (play + total). Route: inline. Commit: 6cefa62
+- T12 (S8): Routine builder UX (fixed-size tiles with order, steppers, total). Route: inline. Commit: a7a48d5 (+ AppButton 9cb5c1b fixed empty Listo)
 - T13 (S8): Exercise pictograms (16 consistent filled silhouettes, 2 poses). Route: inline, separate delivery. Status: todo
 
 ## Log
@@ -37,3 +37,4 @@ Status: planned (exploration done inline; explorer subagent failed with invalid_
 - L6 (2026-12-11): Flutter 3.50 required Gradle 9.5.0, AGP 9.3.1, KGP 2.4.20, compilerOptions DSL, google_mobile_ads 9.3.0, vibration 3.3.0 (uncommitted, Risk item 5). Debug app installs as com.dailyfocus.app.daily_focus.debug.
 - L7 (2026-12-11): Sound cues existed but were silent (no assets, tick no-op, notification-channel sounds). T8 adds 4 synthesized WAVs; 60/60 tests green. UX recording at build/ux/interval-ux.mp4. User approved mockup and order: T9 first.
 - L8 (2026-12-11): Gradle 9 migration committed 07759a0 (Risk item 5). T9 verified on A12 (prep/work/rest/close-confirm screenshots); suite 67/67. Next: T10 completion screen.
+- L9 (2026-12-11): "creemos un widget de tipo boton que sea primario secundario outline o texto" -> AppButton 9cb5c1b. "esa taba d piernas esta descentrada" -> pre-start summary centered 84ca038 (verified on A12). "mejora el iucono del final no se parece en nada al que te pase en la imagen" -> drawn badge dd27b19 (verified via rendered image; device check interrupted by a Google sign-in prompt on the phone, left untouched). Suite 89/89. Next: T13 pictograms.
