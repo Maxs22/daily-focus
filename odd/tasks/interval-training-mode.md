@@ -10,6 +10,8 @@ Status: planned (exploration done inline; explorer subagent failed with invalid_
 - S5: "cuando termina de seleccionar todos los ejercicios ahi no cuando toca comenzar" (interstitial shown when the user confirms the exercise selection, never on "Comenzar", never during a workout)
 - S6: "tampoco matarlo a anuncios pero si meter anuncios que dejen mas que los banners" (frequency-capped interstitial, optional rewarded ad, banner stays only in Statistics)
 - S7: Exercise content is own list of 15-20 bodyweight exercises with own text; no third-party images (free-exercise-db image license unknown).
+- S8: "son palitos ahora y los botones un poco mas grandes me falta mucho de ux / ui" + Gemini mockup approved with "perfecto" (2026-12-11): phase-colored progress ring, big centered pause, segmented round bar, rest card previewing the next exercise, completion summary, routine cards with play and total time. Agreed adjustments: no dead menu/settings icons, single close (X) with exit confirmation, Skip touch target >= 56dp, fixed phase colors independent of theme.
+- S9: "necesitamos sonido para cuando empieza el ejericicio y cuando esta por terminar" (audible beeps: 3-2-1 before each phase end, tone at work start).
 
 ## Tasks
 - T1 (S1,S2,S7): Exercise + routine models and built-in library, tests first. Route: inline. Commit: c8f8f25
@@ -19,6 +21,12 @@ Status: planned (exploration done inline; explorer subagent failed with invalid_
 - T5 (S4): Background execution (screen off) via Android foreground service. Risk: item 5. Route: inline, own commit. Commit: none (blocked: needs user decision)
 - T6 (S5,S6): Interstitial after selection with frequency cap, rewarded option, new AdMob units, consent gating. Risk: item 5. Route: inline, own commit. Commit: af557ed
 - T7: Update Play Store data-safety declaration check, docs and help text. Route: inline. Commit: 84138c5
+- T8 (S9): Audible interval beeps (own WAV assets via audioplayers, ducking music). Route: inline. Commit: ce64074
+- T9 (S8): Workout screen redesign: ring, round bar, big controls, rest next-card, close confirm, info sheet. Route: inline. Commit: a84e9d1
+- T10 (S8): Completion summary screen. Route: inline. Status: todo
+- T11 (S8): Interval home routine cards (play + total). Route: inline. Status: todo
+- T12 (S8): Routine builder UX (bigger chips, fixed empty Listo button). Route: inline. Status: todo
+- T13 (S8): Exercise pictograms (16 consistent filled silhouettes, 2 poses). Route: inline, separate delivery. Status: todo
 
 ## Log
 - L1: "si" (approving the plan after: "podemos agregar anuncios de pantalla completa..." and "armo el plan de implementacion del modo de intervalos incluyendo estos dos formatos?")
@@ -26,3 +34,6 @@ Status: planned (exploration done inline; explorer subagent failed with invalid_
 - L3: Explorer and worker subagents failed with invalid_request (not retried); T4, T6 and T7 done inline.
 - L4: T5 blocked: foreground service needs a new dependency, an Android permission and a Play Console declaration; cannot be device-tested here. Decision pending from the user.
 - L5: Production AdMob unit IDs for interstitial and rewarded are not set; those ads stay disabled until ADMOB_INTERSTITIAL_ANDROID and ADMOB_REWARDED_ANDROID exist in .env.production. The rewarded ad has no UI button yet.
+- L6 (2026-12-11): Flutter 3.50 required Gradle 9.5.0, AGP 9.3.1, KGP 2.4.20, compilerOptions DSL, google_mobile_ads 9.3.0, vibration 3.3.0 (uncommitted, Risk item 5). Debug app installs as com.dailyfocus.app.daily_focus.debug.
+- L7 (2026-12-11): Sound cues existed but were silent (no assets, tick no-op, notification-channel sounds). T8 adds 4 synthesized WAVs; 60/60 tests green. UX recording at build/ux/interval-ux.mp4. User approved mockup and order: T9 first.
+- L8 (2026-12-11): Gradle 9 migration committed 07759a0 (Risk item 5). T9 verified on A12 (prep/work/rest/close-confirm screenshots); suite 67/67. Next: T10 completion screen.
