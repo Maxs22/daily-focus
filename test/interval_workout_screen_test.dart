@@ -1,6 +1,7 @@
 import 'package:daily_focus/modules/interval/models/interval_plan.dart';
 import 'package:daily_focus/modules/interval/models/interval_routine.dart';
 import 'package:daily_focus/modules/interval/views/interval_workout_screen.dart';
+import 'package:daily_focus/modules/interval/views/widgets/phase_ring.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -37,10 +38,10 @@ void main() {
     await pump(tester, routine());
     await tester.tap(find.byKey(const Key('start-button')));
     await tester.pump();
-    expect(find.text('Preparate'), findsOneWidget);
+    expect(find.text('PREPARATE'), findsOneWidget);
     expect(find.text('Sigue: Sentadillas'), findsOneWidget); // prep announces
     await tester.pump(const Duration(seconds: 2));
-    expect(find.text('Trabajo'), findsOneWidget);
+    expect(find.text('TRABAJO'), findsOneWidget);
     expect(find.byKey(const Key('current-exercise')), findsOneWidget);
     expect(find.text('Sentadillas'), findsOneWidget);
     expect(find.text('Sigue: Plancha'), findsOneWidget);
@@ -53,7 +54,7 @@ void main() {
     await pump(tester, routine(show: false));
     await tester.tap(find.byKey(const Key('start-button')));
     await tester.pump(const Duration(seconds: 2));
-    expect(find.text('Trabajo'), findsOneWidget);
+    expect(find.text('TRABAJO'), findsOneWidget);
     expect(find.byKey(const Key('current-exercise')), findsNothing);
     expect(find.byKey(const Key('next-exercise')), findsNothing);
     expect(find.textContaining('Sentadillas'), findsNothing);
@@ -73,11 +74,133 @@ void main() {
     expect(find.text('00:05'), findsOneWidget);
     await tester.tap(find.byKey(const Key('skip-button'))); // -> rest
     await tester.pump();
-    expect(find.text('Descanso'), findsOneWidget);
+    expect(find.text('DESCANSO'), findsOneWidget);
     await tester.tap(find.byKey(const Key('skip-button'))); // -> work 2
     await tester.pump();
     await tester.tap(find.byKey(const Key('skip-button'))); // finish
     await tester.pump();
     expect(find.byKey(const Key('finished-title')), findsOneWidget);
+  });
+
+  testWidgets('round bar has one segment per round and fills as rounds end',
+      (tester) async {
+    await pump(tester, routine());
+    await tester.tap(find.byKey(const Key('start-button')));
+    await tester.pump(const Duration(seconds: 2)); // work round 1
+    expect(find.byKey(const Key('round-current')), findsOneWidget);
+    expect(find.byKey(const Key('round-todo')), findsOneWidget);
+    expect(find.byKey(const Key('round-done')), findsNothing);
+    await tester.tap(find.byKey(const Key('skip-button'))); // rest round 1
+    await tester.pump();
+    expect(find.byKey(const Key('round-done')), findsOneWidget);
+    expect(find.byKey(const Key('round-todo')), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('ring shows the remaining fraction of the phase in a fixed color',
+      (tester) async {
+    final cues = <IntervalCue>[];
+    await tester.pumpWidget(MaterialApp(
+      theme: ThemeData(colorSchemeSeed: Colors.red),
+      home: IntervalWorkoutScreen(routine: routine(), onCue: cues.add),
+    ));
+    await tester.tap(find.byKey(const Key('start-button')));
+    await tester.pump(const Duration(seconds: 2)); // work, 5s
+    PhaseRing ring() => tester.widget<PhaseRing>(find.byKey(const Key('phase-ring')));
+    expect(ring().progress, 1.0);
+    expect(ring().color, IntervalPhaseColors.work);
+    await tester.pump(const Duration(seconds: 1));
+    expect(ring().progress, closeTo(0.8, 0.001));
+    await tester.tap(find.byKey(const Key('skip-button'))); // rest
+    await tester.pump();
+    expect(ring().color, IntervalPhaseColors.rest);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('pause is large and skip has a 56dp touch target', (tester) async {
+    await pump(tester, routine());
+    await tester.tap(find.byKey(const Key('start-button')));
+    await tester.pump();
+    final pause = tester.getSize(find.byKey(const Key('toggle-button')));
+    final skip = tester.getSize(find.byKey(const Key('skip-button')));
+    expect(pause.width, greaterThanOrEqualTo(72));
+    expect(pause.height, greaterThanOrEqualTo(72));
+    expect(skip.width, greaterThanOrEqualTo(56));
+    expect(skip.height, greaterThanOrEqualTo(56));
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('rest previews the next exercise in a card', (tester) async {
+    await pump(tester, routine());
+    await tester.tap(find.byKey(const Key('start-button')));
+    await tester.pump(const Duration(seconds: 2));
+    await tester.tap(find.byKey(const Key('skip-button'))); // rest
+    await tester.pump();
+    expect(find.byKey(const Key('next-card')), findsOneWidget);
+    expect(find.text('Sigue: Plancha'), findsOneWidget);
+    expect(find.text('Prepárate para el siguiente ejercicio'), findsOneWidget);
+    expect(find.byKey(const Key('pose-painter')), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('info button shows the exercise description on demand',
+      (tester) async {
+    await pump(tester, routine());
+    await tester.tap(find.byKey(const Key('start-button')));
+    await tester.pump(const Duration(seconds: 2));
+    expect(find.byKey(const Key('exercise-description')), findsNothing);
+    await tester.tap(find.byKey(const Key('exercise-info')));
+    await tester.pumpAndSettle(const Duration(milliseconds: 100));
+    expect(find.byKey(const Key('exercise-description')), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('close asks before leaving a running workout', (tester) async {
+    await tester.pumpWidget(MaterialApp(
+      home: Builder(
+        builder: (context) => TextButton(
+          onPressed: () => Navigator.of(context).push(MaterialPageRoute(
+            builder: (_) => IntervalWorkoutScreen(routine: routine(), onCue: (_) {}),
+          )),
+          child: const Text('open'),
+        ),
+      ),
+    ));
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('start-button')));
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('close-button')));
+    await tester.pump();
+    expect(find.text('¿Salir del entrenamiento?'), findsOneWidget);
+    await tester.tap(find.text('Seguir'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.byType(IntervalWorkoutScreen), findsOneWidget);
+    await tester.tap(find.byKey(const Key('close-button')));
+    await tester.pump();
+    await tester.tap(find.text('Salir'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.byType(IntervalWorkoutScreen), findsNothing);
+  });
+
+  testWidgets('close leaves immediately before the workout starts',
+      (tester) async {
+    await tester.pumpWidget(MaterialApp(
+      home: Builder(
+        builder: (context) => TextButton(
+          onPressed: () => Navigator.of(context).push(MaterialPageRoute(
+            builder: (_) => IntervalWorkoutScreen(routine: routine(), onCue: (_) {}),
+          )),
+          child: const Text('open'),
+        ),
+      ),
+    ));
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('close-button')));
+    await tester.pumpAndSettle();
+    expect(find.byType(IntervalWorkoutScreen), findsNothing);
   });
 }

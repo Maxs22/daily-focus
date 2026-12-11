@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/services/sound_service.dart';
+import '../models/exercise.dart';
 import '../models/exercise_library.dart';
 import '../models/interval_plan.dart';
 import '../models/interval_routine.dart';
 import '../services/interval_engine.dart';
 import 'widgets/exercise_pose_widget.dart';
+import 'widgets/phase_ring.dart';
 
 typedef CuePlayer = void Function(IntervalCue cue);
 
@@ -62,11 +64,45 @@ class _IntervalWorkoutScreenState extends State<IntervalWorkoutScreen> {
   String _phaseLabel(IntervalPhase phase) {
     switch (phase) {
       case IntervalPhase.prep:
-        return 'Preparate';
+        return 'PREPARATE';
       case IntervalPhase.work:
-        return 'Trabajo';
+        return 'TRABAJO';
       case IntervalPhase.rest:
-        return 'Descanso';
+        return 'DESCANSO';
+    }
+  }
+
+  bool get _inProgress => _started && !_engine.isFinished;
+
+  Future<void> _requestClose() async {
+    if (!_inProgress) {
+      Navigator.of(context).pop();
+      return;
+    }
+    final wasRunning = _engine.isRunning;
+    _engine.pause();
+    final leave = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('¿Salir del entrenamiento?'),
+        content: const Text('Vas a perder el progreso de esta sesión.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: const Text('Seguir'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: const Text('Salir'),
+          ),
+        ],
+      ),
+    );
+    if (!mounted) return;
+    if (leave == true) {
+      Navigator.of(context).pop();
+    } else if (wasRunning) {
+      _engine.resume();
     }
   }
 
@@ -80,12 +116,30 @@ class _IntervalWorkoutScreenState extends State<IntervalWorkoutScreen> {
         ? null
         : ExerciseLibrary.byId(segment.nextExerciseId!);
 
-    return Scaffold(
-      appBar: AppBar(title: Text(widget.routine.name)),
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(20),
-          child: !_started ? _summary(theme) : _live(theme, segment, exercise, next),
+    return PopScope(
+      canPop: !_inProgress,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _requestClose();
+      },
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(widget.routine.name),
+          centerTitle: true,
+          automaticallyImplyLeading: false,
+          leading: IconButton(
+            key: const Key('close-button'),
+            tooltip: 'Cerrar',
+            icon: const Icon(Icons.close),
+            onPressed: _requestClose,
+          ),
+        ),
+        body: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
+            child: !_started
+                ? _summary(theme)
+                : _live(theme, segment, exercise, next),
+          ),
         ),
       ),
     );
@@ -126,8 +180,8 @@ class _IntervalWorkoutScreenState extends State<IntervalWorkoutScreen> {
   Widget _live(
     ThemeData theme,
     IntervalSegment segment,
-    dynamic exercise,
-    dynamic next,
+    Exercise? exercise,
+    Exercise? next,
   ) {
     if (_engine.isFinished) {
       return Center(
@@ -146,54 +200,317 @@ class _IntervalWorkoutScreenState extends State<IntervalWorkoutScreen> {
         ),
       );
     }
+    final color = IntervalPhaseColors.of(segment.phase);
+    final isWork = segment.phase == IntervalPhase.work;
     return Column(
       children: [
-        Text(_phaseLabel(segment.phase),
-            key: const Key('phase-label'), style: theme.textTheme.headlineSmall),
-        if (segment.round > 0)
-          Text('Ronda ${segment.round}/${widget.routine.rounds}'),
-        const SizedBox(height: 16),
-        Text(_clock(_engine.remaining),
-            key: const Key('remaining'),
-            style: theme.textTheme.displayLarge
-                ?.copyWith(fontWeight: FontWeight.bold)),
-        const SizedBox(height: 24),
-        if (exercise != null) ...[
-          Text(exercise.name as String,
-              key: const Key('current-exercise'),
-              textAlign: TextAlign.center,
-              style: theme.textTheme.headlineMedium),
-          const SizedBox(height: 8),
-          ExercisePoseWidget(
-            exerciseId: exercise.id as String,
-            animating: _engine.isRunning && segment.phase == IntervalPhase.work,
+        _RoundBar(
+          rounds: widget.routine.rounds,
+          segment: segment,
+          color: color,
+        ),
+        const SizedBox(height: 20),
+        _PhaseChip(
+          label: _phaseLabel(segment.phase),
+          round: segment.round > 0
+              ? 'Ronda ${segment.round}/${widget.routine.rounds}'
+              : null,
+          color: color,
+        ),
+        Expanded(
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final ringSize =
+                  (constraints.maxWidth * .68).clamp(160.0, 280.0).toDouble();
+              return SingleChildScrollView(
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(minHeight: constraints.maxHeight),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      const SizedBox(height: 16),
+                      PhaseRing(
+                        key: const Key('phase-ring'),
+                        progress: segment.seconds == 0
+                            ? 0
+                            : _engine.remaining / segment.seconds,
+                        color: color,
+                        size: ringSize,
+                        segmentId: _engine.segmentIndex,
+                        child: FittedBox(
+                          child: Padding(
+                            padding: const EdgeInsets.all(8),
+                            child: Text(
+                              _clock(_engine.remaining),
+                              key: const Key('remaining'),
+                              style: theme.textTheme.displayLarge?.copyWith(
+                                fontWeight: FontWeight.w700,
+                                fontFeatures: const [
+                                  FontFeature.tabularFigures()
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 24),
+                      if (isWork && exercise != null)
+                        _current(theme, exercise, next)
+                      else if (next != null)
+                        _nextCard(theme, next),
+                      const SizedBox(height: 16),
+                    ],
+                  ),
+                ),
+              );
+            },
           ),
-          const SizedBox(height: 8),
-          Text(exercise.description as String, textAlign: TextAlign.center),
-        ],
-        const Spacer(),
-        if (next != null)
-          Text('Sigue: ${next.name}',
-              key: const Key('next-exercise'),
-              style: theme.textTheme.titleMedium),
-        const SizedBox(height: 16),
+        ),
+        _controls(theme, color),
+      ],
+    );
+  }
+
+  Widget _current(ThemeData theme, Exercise exercise, Exercise? next) {
+    return Column(
+      children: [
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            FilledButton(
-              key: const Key('toggle-button'),
-              onPressed: _engine.isRunning ? _engine.pause : _engine.resume,
-              child: Text(_engine.isRunning ? 'Pausa' : 'Reanudar'),
+            Flexible(
+              child: Text(
+                exercise.name,
+                key: const Key('current-exercise'),
+                textAlign: TextAlign.center,
+                style: theme.textTheme.headlineSmall
+                    ?.copyWith(fontWeight: FontWeight.w700),
+              ),
             ),
-            const SizedBox(width: 12),
-            OutlinedButton(
-              key: const Key('skip-button'),
-              onPressed: _engine.skip,
-              child: const Text('Saltar'),
+            IconButton(
+              key: const Key('exercise-info'),
+              tooltip: 'Cómo se hace',
+              icon: const Icon(Icons.info_outline),
+              onPressed: () => _showDescription(exercise),
             ),
           ],
         ),
+        ExercisePoseWidget(
+          exerciseId: exercise.id,
+          animating: _engine.isRunning,
+          size: 132,
+        ),
+        if (next != null) ...[
+          const SizedBox(height: 12),
+          DecoratedBox(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(999),
+              border: Border.all(color: theme.colorScheme.outlineVariant),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              child: Text(
+                'Sigue: ${next.name}',
+                key: const Key('next-exercise'),
+                style: theme.textTheme.titleSmall,
+              ),
+            ),
+          ),
+        ],
       ],
+    );
+  }
+
+  Widget _nextCard(ThemeData theme, Exercise next) {
+    return Container(
+      key: const Key('next-card'),
+      width: double.infinity,
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: .5),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: theme.colorScheme.outlineVariant),
+      ),
+      child: Column(
+        children: [
+          Text(
+            'Sigue: ${next.name}',
+            key: const Key('next-exercise'),
+            textAlign: TextAlign.center,
+            style: theme.textTheme.titleMedium
+                ?.copyWith(fontWeight: FontWeight.w600),
+          ),
+          const SizedBox(height: 8),
+          ExercisePoseWidget(exerciseId: next.id, animating: false, size: 112),
+          const SizedBox(height: 8),
+          Text(
+            'Prepárate para el siguiente ejercicio',
+            textAlign: TextAlign.center,
+            style: theme.textTheme.bodyMedium
+                ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _showDescription(Exercise exercise) {
+    showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      builder: (context) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(exercise.name,
+                  style: Theme.of(context).textTheme.titleLarge),
+              const SizedBox(height: 12),
+              Text(
+                exercise.description,
+                key: const Key('exercise-description'),
+                style: Theme.of(context).textTheme.bodyLarge,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _controls(ThemeData theme, Color color) {
+    final running = _engine.isRunning;
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        const SizedBox(width: 92),
+        SizedBox.square(
+          dimension: 84,
+          child: FilledButton(
+            key: const Key('toggle-button'),
+            style: FilledButton.styleFrom(
+              shape: const CircleBorder(),
+              padding: EdgeInsets.zero,
+              backgroundColor: color,
+              foregroundColor: Colors.black,
+            ),
+            onPressed: running ? _engine.pause : _engine.resume,
+            child: Icon(
+              running ? Icons.pause_rounded : Icons.play_arrow_rounded,
+              size: 44,
+              semanticLabel: running ? 'Pausa' : 'Reanudar',
+            ),
+          ),
+        ),
+        const SizedBox(width: 20),
+        SizedBox(
+          width: 72,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              SizedBox.square(
+                dimension: 56,
+                child: OutlinedButton(
+                  key: const Key('skip-button'),
+                  style: OutlinedButton.styleFrom(
+                    shape: const CircleBorder(),
+                    padding: EdgeInsets.zero,
+                  ),
+                  onPressed: _engine.skip,
+                  child: const Icon(Icons.skip_next_rounded,
+                      size: 28, semanticLabel: 'Saltar'),
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text('Saltar', style: theme.textTheme.labelMedium),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _PhaseChip extends StatelessWidget {
+  const _PhaseChip({required this.label, required this.color, this.round});
+
+  final String label;
+  final String? round;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = Theme.of(context).textTheme.labelLarge?.copyWith(
+          color: color,
+          fontWeight: FontWeight.w700,
+          letterSpacing: .8,
+        );
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: .14),
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(label, key: const Key('phase-label'), style: style),
+          if (round != null) Text(' · $round', style: style),
+        ],
+      ),
+    );
+  }
+}
+
+/// One segment per round: done, current (work) or still to do.
+class _RoundBar extends StatelessWidget {
+  const _RoundBar({
+    required this.rounds,
+    required this.segment,
+    required this.color,
+  });
+
+  final int rounds;
+  final IntervalSegment segment;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    final muted =
+        Theme.of(context).colorScheme.onSurface.withValues(alpha: .12);
+    return Row(
+      children: [
+        for (var r = 1; r <= rounds; r++) ...[
+          if (r > 1) const SizedBox(width: 4),
+          Expanded(child: _segment(r, muted)),
+        ],
+      ],
+    );
+  }
+
+  Widget _segment(int round, Color muted) {
+    final current = segment.round;
+    final done = round < current ||
+        (round == current && segment.phase == IntervalPhase.rest);
+    final active = round == current && segment.phase == IntervalPhase.work;
+    final key = done
+        ? const Key('round-done')
+        : active
+            ? const Key('round-current')
+            : const Key('round-todo');
+    return AnimatedContainer(
+      key: key,
+      duration: const Duration(milliseconds: 250),
+      height: 6,
+      decoration: BoxDecoration(
+        color: done
+            ? color.withValues(alpha: .55)
+            : active
+                ? color
+                : muted,
+        borderRadius: BorderRadius.circular(3),
+      ),
     );
   }
 }

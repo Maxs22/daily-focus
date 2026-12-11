@@ -101,7 +101,7 @@ void main() {
       await tester.tap(find.byKey(const Key('preset-tabata')));
       await tester.pumpAndSettle();
       expect(events, isEmpty);
-      await tester.pageBack();
+      await tester.tap(find.byKey(const Key('close-button')));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('create-routine')));
       await tester.pumpAndSettle();
