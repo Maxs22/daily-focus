@@ -2,14 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../../../core/services/ads_service.dart';
-
+import '../../../core/widgets/app_button.dart';
 import '../models/interval_presets.dart';
 import '../models/interval_routine.dart';
 import '../services/get_storage_routine_store.dart';
 import '../services/routine_repository.dart';
 import 'interval_workout_screen.dart';
 import 'routine_builder_screen.dart';
-import 'package:daily_focus/core/widgets/app_button.dart';
+import 'widgets/routine_card.dart';
 
 /// Entry point of the interval mode: presets, saved routines and the builder.
 class IntervalHomeScreen extends StatefulWidget {
@@ -82,7 +82,7 @@ class _IntervalHomeScreenState extends State<IntervalHomeScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(title: const Text('Intervalos')),
+      appBar: AppBar(title: const Text('Intervalos'), centerTitle: true),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 100),
         children: [
@@ -93,34 +93,38 @@ class _IntervalHomeScreenState extends State<IntervalHomeScreen> {
             isExpanded: true,
             onPressed: _create,
           ),
-          const SizedBox(height: 16),
-          Text('Rutinas listas', style: theme.textTheme.titleMedium),
-          for (final p in IntervalPresets.all)
-            ListTile(
-              key: Key('preset-${p.id}'),
-              contentPadding: EdgeInsets.zero,
-              title: Text(p.title),
-              subtitle: Text(p.subtitle),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: () => _open(p.routine),
-            ),
           if (_saved.isNotEmpty) ...[
-            const SizedBox(height: 16),
+            const SizedBox(height: 24),
             Text('Mis rutinas', style: theme.textTheme.titleMedium),
-            for (final r in _saved)
-              ListTile(
+            const SizedBox(height: 12),
+            for (final r in _saved) ...[
+              RoutineCard(
                 key: Key('saved-${r.name}'),
-                contentPadding: EdgeInsets.zero,
-                title: Text(r.name),
-                subtitle: Text(
-                    '${r.workSeconds}s / ${r.restSeconds}s x ${r.rounds}'),
-                onTap: () => _open(r),
-                trailing: IconButton(
-                  key: Key('delete-${r.name}'),
-                  icon: const Icon(Icons.delete_outline),
-                  onPressed: () => _delete(r),
-                ),
+                title: r.name,
+                subtitle:
+                    '${r.workSeconds} s trabajo / ${r.restSeconds} s descanso x ${r.rounds}',
+                totalSeconds: r.totalSeconds,
+                playKey: Key('play-${r.name}'),
+                onOpen: () => _open(r),
+                deleteKey: Key('delete-${r.name}'),
+                onDelete: () => _delete(r),
               ),
+              const SizedBox(height: 12),
+            ],
+          ],
+          const SizedBox(height: 12),
+          Text('Rutinas listas', style: theme.textTheme.titleMedium),
+          const SizedBox(height: 12),
+          for (final p in IntervalPresets.all) ...[
+            RoutineCard(
+              key: Key('preset-${p.id}'),
+              title: p.title,
+              subtitle: p.subtitle,
+              totalSeconds: p.routine.totalSeconds,
+              playKey: Key('play-${p.id}'),
+              onOpen: () => _open(p.routine),
+            ),
+            const SizedBox(height: 12),
           ],
         ],
       ),

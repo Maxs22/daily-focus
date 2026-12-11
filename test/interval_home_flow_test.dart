@@ -1,4 +1,5 @@
 import 'package:daily_focus/core/widgets/app_button.dart';
+import 'package:daily_focus/modules/interval/models/interval_presets.dart';
 import 'package:daily_focus/modules/interval/models/interval_routine.dart';
 import 'package:daily_focus/modules/interval/services/routine_repository.dart';
 import 'package:daily_focus/modules/interval/views/interval_home_screen.dart';
@@ -142,5 +143,51 @@ void main() {
     await tester.pump();
     expect(find.byKey(const Key('saved-Mia')), findsNothing);
     expect(repo.list(), isEmpty);
+  });
+
+  String minutes(int seconds) =>
+      '${seconds ~/ 60}:${(seconds % 60).toString().padLeft(2, '0')} min';
+
+  testWidgets('preset cards show their total duration and a play button',
+      (tester) async {
+    await openHome(tester);
+    for (final p in IntervalPresets.all) {
+      final card = find.byKey(Key('preset-${p.id}'));
+      expect(
+        find.descendant(of: card, matching: find.text(minutes(p.routine.totalSeconds))),
+        findsOneWidget,
+        reason: p.id,
+      );
+      expect(find.descendant(of: card, matching: find.text(p.subtitle)),
+          findsOneWidget);
+      expect(find.byKey(Key('play-${p.id}')), findsOneWidget);
+    }
+    expect(find.byIcon(Icons.menu), findsNothing);
+    expect(find.byIcon(Icons.settings), findsNothing);
+  });
+
+  testWidgets('play opens the idle summary of that routine', (tester) async {
+    await openHome(tester);
+    await tester.tap(find.byKey(const Key('play-tabata')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('start-button')), findsOneWidget);
+    expect(find.text('Tabata piernas'), findsOneWidget);
+  });
+
+  testWidgets('saved routine cards show duration, play and delete',
+      (tester) async {
+    final routine = IntervalRoutine(
+        name: 'Mia',
+        exerciseIds: const ['squat'],
+        workSeconds: 20,
+        restSeconds: 10,
+        rounds: 2);
+    final repo = RoutineRepository(MemoryStore())..save(routine);
+    await tester.pumpWidget(MaterialApp(home: IntervalHomeScreen(repository: repo)));
+    final card = find.byKey(const Key('saved-Mia'));
+    expect(find.descendant(of: card, matching: find.text(minutes(routine.totalSeconds))),
+        findsOneWidget);
+    expect(find.byKey(const Key('play-Mia')), findsOneWidget);
+    expect(find.byKey(const Key('delete-Mia')), findsOneWidget);
   });
 }
