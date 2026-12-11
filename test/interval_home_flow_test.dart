@@ -20,6 +20,14 @@ Future<RoutineRepository> openHome(WidgetTester tester) async {
   return repo;
 }
 
+Future<void> tapTile(WidgetTester tester, String key) async {
+  final tile = find.byKey(Key(key));
+  await tester.scrollUntilVisible(tile, 150,
+      scrollable: find.byType(Scrollable).first);
+  await tester.pumpAndSettle();
+  await tester.tap(tile);
+}
+
 void main() {
   testWidgets('a preset opens the idle summary, not a running timer',
       (tester) async {
@@ -36,7 +44,7 @@ void main() {
     await tester.pumpAndSettle();
     AppButton done() => tester.widget<AppButton>(find.byKey(const Key('done-button')));
     expect(done().onPressed, isNull);
-    await tester.tap(find.byKey(const Key('chip-plank')));
+    await tapTile(tester, 'chip-plank');
     await tester.pump();
     expect(done().onPressed, isNotNull);
   });
@@ -59,8 +67,9 @@ void main() {
     final repo = await openHome(tester);
     await tester.tap(find.byKey(const Key('create-routine')));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('chip-squat')));
     await tester.tap(find.byKey(const Key('rounds-plus')));
+    await tester.pump();
+    await tapTile(tester, 'chip-squat');
     await tester.pump();
     await tester.tap(find.byKey(const Key('done-button')));
     await tester.pumpAndSettle();
@@ -89,7 +98,7 @@ void main() {
       final events = await openWithHook(tester);
       await tester.tap(find.byKey(const Key('create-routine')));
       await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const Key('chip-squat')));
+      await tapTile(tester, 'chip-squat');
       await tester.pump();
       await tester.tap(find.byKey(const Key('done-button')));
       await tester.pumpAndSettle();
@@ -121,7 +130,7 @@ void main() {
       ));
       await tester.tap(find.byKey(const Key('create-routine')));
       await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const Key('chip-squat')));
+      await tapTile(tester, 'chip-squat');
       await tester.pump();
       await tester.tap(find.byKey(const Key('done-button')));
       await tester.pumpAndSettle();
