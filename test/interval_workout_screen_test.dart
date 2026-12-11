@@ -203,4 +203,29 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(IntervalWorkoutScreen), findsNothing);
   });
+
+  testWidgets('finish shows a summary with trained time and rounds',
+      (tester) async {
+    await pump(tester, routine());
+    await tester.tap(find.byKey(const Key('start-button')));
+    await tester.pump(const Duration(seconds: 3)); // prep 2 + 1s of work
+    for (var i = 0; i < 3; i++) {
+      await tester.tap(find.byKey(const Key('skip-button')));
+      await tester.pump();
+    }
+    expect(find.text('¡Entrenamiento completo!'), findsOneWidget);
+    expect(find.byKey(const Key('finished-badge')), findsOneWidget);
+    expect(
+      tester.widget<Text>(find.byKey(const Key('summary-time'))).data,
+      '00:03',
+    );
+    expect(
+      tester.widget<Text>(find.byKey(const Key('summary-rounds'))).data,
+      '2 / 2',
+    );
+    expect(find.text('Tiempo total'), findsOneWidget);
+    expect(find.text('Rondas'), findsOneWidget);
+    expect(find.byKey(const Key('toggle-button')), findsNothing);
+    expect(find.byKey(const Key('finish-back-button')), findsOneWidget);
+  });
 }

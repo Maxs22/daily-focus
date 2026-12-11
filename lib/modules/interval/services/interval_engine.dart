@@ -25,6 +25,21 @@ class IntervalEngine {
   bool get isRunning => _timer != null;
   bool get isFinished => _finished;
 
+  /// Seconds actually trained: paused and skipped time does not count.
+  int get elapsedSeconds => _elapsed;
+
+  /// Highest work round entered, for the completion summary.
+  int get roundsReached => _roundsReached;
+  int _elapsed = 0;
+  int _roundsReached = 0;
+
+  void _trackRound() {
+    final current = segments[_index];
+    if (current.phase == IntervalPhase.work && current.round > _roundsReached) {
+      _roundsReached = current.round;
+    }
+  }
+
   void addListener(void Function() listener) => _listeners.add(listener);
   void removeListener(void Function() listener) => _listeners.remove(listener);
 
@@ -38,6 +53,7 @@ class IntervalEngine {
   /// Starts from the beginning. Calling it while running is a no-op.
   void start() {
     if (_timer != null || _finished || _disposed) return;
+    _trackRound();
     _cue();
     _timer = Timer.periodic(const Duration(seconds: 1), (_) => _tick());
     _notify();
@@ -65,6 +81,7 @@ class IntervalEngine {
 
   void _tick() {
     _remaining--;
+    _elapsed++;
     _cue();
     if (_remaining <= 0) _advance();
     _notify();
@@ -92,6 +109,7 @@ class IntervalEngine {
     }
     _index++;
     _remaining = segments[_index].seconds;
+    _trackRound();
     _cue();
   }
 

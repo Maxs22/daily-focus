@@ -186,23 +186,7 @@ class _IntervalWorkoutScreenState extends State<IntervalWorkoutScreen> {
     Exercise? exercise,
     Exercise? next,
   ) {
-    if (_engine.isFinished) {
-      return Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text('¡Listo!',
-                key: const Key('finished-title'),
-                style: theme.textTheme.displayMedium),
-            const SizedBox(height: 24),
-            AppButton.primary(
-              label: 'Volver',
-              onPressed: () => Navigator.of(context).pop(),
-            ),
-          ],
-        ),
-      );
-    }
+    if (_engine.isFinished) return _finishedView(theme);
     final color = IntervalPhaseColors.of(segment.phase);
     final isWork = segment.phase == IntervalPhase.work;
     return Column(
@@ -270,6 +254,76 @@ class _IntervalWorkoutScreenState extends State<IntervalWorkoutScreen> {
           ),
         ),
         _controls(theme, color),
+      ],
+    );
+  }
+
+  Widget _finishedView(ThemeData theme) {
+    final scheme = theme.colorScheme;
+    return Column(
+      children: [
+        Expanded(
+          child: Center(
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    key: const Key('finished-badge'),
+                    width: 140,
+                    height: 140,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      gradient: RadialGradient(colors: [
+                        scheme.primary.withValues(alpha: .35),
+                        scheme.primary.withValues(alpha: 0),
+                      ]),
+                    ),
+                    child: Icon(Icons.verified_rounded,
+                        size: 88, color: scheme.primary),
+                  ),
+                  const SizedBox(height: 16),
+                  Text(
+                    '¡Entrenamiento completo!',
+                    key: const Key('finished-title'),
+                    textAlign: TextAlign.center,
+                    style: theme.textTheme.headlineMedium
+                        ?.copyWith(fontWeight: FontWeight.w700),
+                  ),
+                  const SizedBox(height: 28),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _StatCard(
+                          icon: Icons.timer_outlined,
+                          value: _clock(_engine.elapsedSeconds),
+                          valueKey: const Key('summary-time'),
+                          label: 'Tiempo total',
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: _StatCard(
+                          icon: Icons.repeat_rounded,
+                          value:
+                              '${_engine.roundsReached} / ${widget.routine.rounds}',
+                          valueKey: const Key('summary-rounds'),
+                          label: 'Rondas',
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+        AppButton.primary(
+          key: const Key('finish-back-button'),
+          label: 'Volver',
+          isExpanded: true,
+          onPressed: () => Navigator.of(context).pop(),
+        ),
       ],
     );
   }
@@ -513,6 +567,53 @@ class _RoundBar extends StatelessWidget {
                 ? color
                 : muted,
         borderRadius: BorderRadius.circular(3),
+      ),
+    );
+  }
+}
+
+class _StatCard extends StatelessWidget {
+  const _StatCard({
+    required this.icon,
+    required this.value,
+    required this.valueKey,
+    required this.label,
+  });
+
+  final IconData icon;
+  final String value;
+  final Key valueKey;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 12),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: .5),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: theme.colorScheme.outlineVariant),
+      ),
+      child: Column(
+        children: [
+          Icon(icon, size: 28, color: theme.colorScheme.onSurfaceVariant),
+          const SizedBox(height: 8),
+          FittedBox(
+            child: Text(
+              value,
+              key: valueKey,
+              style: theme.textTheme.headlineSmall?.copyWith(
+                fontWeight: FontWeight.w700,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(label,
+              style: theme.textTheme.bodyMedium
+                  ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+        ],
       ),
     );
   }

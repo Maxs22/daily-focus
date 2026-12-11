@@ -114,4 +114,46 @@ void main() {
       e.dispose();
     });
   });
+
+  test('counts trained seconds, not paused or skipped time', () {
+    fakeAsync((async) {
+      final e = make(<IntervalCue>[]);
+      e.start();
+      async.elapse(const Duration(seconds: 4)); // prep 2 + work 2
+      e.pause();
+      async.elapse(const Duration(seconds: 10));
+      e.resume();
+      async.elapse(const Duration(seconds: 1));
+      e.skip(); // rest, unplayed seconds do not count
+      expect(e.elapsedSeconds, 5);
+      e.dispose();
+    });
+  });
+
+  test('rounds reached counts work rounds entered', () {
+    fakeAsync((async) {
+      final e = make(<IntervalCue>[], rounds: 3);
+      expect(e.roundsReached, 0);
+      e.start();
+      async.elapse(const Duration(seconds: 2)); // work round 1
+      expect(e.roundsReached, 1);
+      e.skip(); // rest 1
+      expect(e.roundsReached, 1);
+      e.skip(); // work 2
+      expect(e.roundsReached, 2);
+      e.dispose();
+    });
+  });
+
+  test('a full run reports every round and the whole duration', () {
+    fakeAsync((async) {
+      final e = make(<IntervalCue>[]);
+      e.start();
+      async.elapse(const Duration(seconds: 16));
+      expect(e.isFinished, isTrue);
+      expect(e.elapsedSeconds, 16);
+      expect(e.roundsReached, 2);
+      e.dispose();
+    });
+  });
 }
