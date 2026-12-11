@@ -117,6 +117,20 @@ class ExerciseLibrary {
           'Apoya la espalda en la pared y mantén las rodillas a 90 grados '
           'sin moverte.',
     ),
+    Exercise(
+      id: 'crab_walk',
+      name: 'Caminata de cangrejo',
+      description:
+          'Siéntate con las manos detrás y los pies delante, eleva la cadera '
+          'y camina hacia adelante y atrás con manos y pies.',
+    ),
+    Exercise(
+      id: 'shoulder_taps',
+      name: 'Plancha con toque de hombro',
+      description:
+          'En plancha alta con las manos bajo los hombros, toca el hombro '
+          'contrario alternando las manos, sin girar la cadera.',
+    ),
   ];
 
   /// Returns the exercise with [id], or null when it is unknown.

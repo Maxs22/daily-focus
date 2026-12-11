@@ -14,6 +14,12 @@ void main() {
       }
     });
 
+    test('includes crab walk and shoulder tap plank', () {
+      expect(ExerciseLibrary.byId('crab_walk')?.name, 'Caminata de cangrejo');
+      expect(ExerciseLibrary.byId('shoulder_taps')?.name,
+          'Plancha con toque de hombro');
+    });
+
     test('byId resolves known ids and returns null for unknown ones', () {
       final first = ExerciseLibrary.all.first;
       expect(ExerciseLibrary.byId(first.id), same(first));

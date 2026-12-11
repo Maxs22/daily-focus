@@ -107,6 +107,17 @@ final _dipDown = _pose(_o(.41, .37), _o(.38, .48), _o(.42, .77),
     _o(.25, .49), _o(.30, .62), _o(.23, .50), _o(.28, .62),
     _o(.62, .70), _o(.66, .92), _o(.60, .71), _o(.63, .92));
 
+final _shoulderTap = _pose(_o(.84, .49), _o(.76, .54), _o(.46, .60),
+    _o(.88, .68), _o(.79, .57), _o(.74, .72), _o(.73, .90),
+    _o(.28, .74), _o(.10, .88), _o(.29, .73), _o(.12, .88));
+// Reverse tabletop, belly up: hands behind on the left, feet on the right.
+final _crabA = _pose(_o(.24, .53), _o(.29, .62), _o(.56, .63),
+    _o(.26, .76), _o(.24, .90), _o(.29, .76), _o(.28, .90),
+    _o(.74, .59), _o(.78, .90), _o(.72, .60), _o(.74, .90));
+final _crabB = _pose(_o(.28, .52), _o(.33, .61), _o(.60, .62),
+    _o(.36, .74), _o(.38, .86), _o(.32, .76), _o(.30, .90),
+    _o(.76, .59), _o(.80, .90), _o(.80, .62), _o(.88, .86));
+
 // Lying on the back, head to the left.
 final _bridgeDown = _pose(_o(.12, .84), _o(.22, .87), _o(.52, .88),
     _o(.34, .92), _o(.46, .93), _o(.33, .92), _o(.45, .93),
@@ -138,6 +149,8 @@ final Map<String, List<_P>> _poses = {
   'glute_bridge': [_bridgeDown, _bridgeUp],
   'bicycle_crunch': [_bicycleA, _bicycleB],
   'superman': [_supermanDown, _supermanUp],
+  'crab_walk': [_crabA, _crabB],
+  'shoulder_taps': [_plankHigh, _shoulderTap],
 };
 
 /// The two poses of [exerciseId], or null when it has no drawing.
