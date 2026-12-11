@@ -47,4 +47,25 @@ void main() {
     expect(tester.hasRunningAnimations, isFalse);
     await tester.pumpWidget(const SizedBox());
   });
+
+  test('every exercise has its own pair of distinct 11-joint poses', () {
+    final seen = <String, String>{};
+    for (final e in ExerciseLibrary.all) {
+      final poses = exercisePosesFor(e.id);
+      expect(poses, isNotNull, reason: e.id);
+      expect(poses!.length, 2, reason: e.id);
+      for (final pose in poses) {
+        expect(pose.length, poseJointCount, reason: e.id);
+        for (final j in pose) {
+          expect(j.dx, inInclusiveRange(0, 1), reason: e.id);
+          expect(j.dy, inInclusiveRange(0, 1), reason: e.id);
+        }
+      }
+      expect(poses[0], isNot(equals(poses[1])), reason: '${e.id} must move');
+      final signature = poses.map((p) => p.join()).join('|');
+      expect(seen[signature], isNull,
+          reason: '${e.id} shares its poses with ${seen[signature]}');
+      seen[signature] = e.id;
+    }
+  });
 }
