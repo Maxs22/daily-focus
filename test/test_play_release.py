@@ -40,12 +40,12 @@ class ReleaseTests(unittest.TestCase):
                             'type': 'service_account', 'client_email': 'fake@example.invalid',
                             'private_key': 'fake-key'}))
 
-    def test_release_12_metadata_matches_tag(self):
+    def test_release_13_metadata_matches_tag(self):
         version_lines = [line for line in (ROOT / 'pubspec.yaml').read_text().splitlines()
                          if line.startswith('version:')]
-        self.assertEqual(version_lines, ['version: 2.0.0+12'])
-        self.assertResult(self.cli('validate-tag', 'v2.0.0+12'),
-                          out='version_name=2.0.0\nversion_code=12\n')
+        self.assertEqual(version_lines, ['version: 2.0.0+13'])
+        self.assertResult(self.cli('validate-tag', 'v2.0.0+13'),
+                          out='version_name=2.0.0\nversion_code=13\n')
         self.assertEqual(self.files(), [])
 
     def test_tag_mapping_boundaries(self):
@@ -177,7 +177,7 @@ class ReleaseTests(unittest.TestCase):
         for required in ["tags: ['v*']", 'contents: read', 'persist-credentials: false',
                          'fetch-depth: 0', 'environment: production', 'cancel-in-progress: false',
                          'git fetch origin develop', 'git merge-base --is-ancestor HEAD origin/develop',
-                         'validate-tag', 'flutter test', 'flutter-version: 3.44.4',
+                         'validate-tag', 'flutter test', 'flutter-version: 3.50.4',
                          'java-version: 17', 'distribution: temurin', 'track: production',
                          'status: completed', 'changesNotSentForReview: false',
                          'packageName: com.dailyfocus.app.daily_focus',
