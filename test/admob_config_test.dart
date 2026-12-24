@@ -23,6 +23,20 @@ void main() {
       );
     },
   );
+  test('Pomodoro has its own banner unit with a production fallback', () {
+    expect(
+      hasConstant(config, '_prodBannerPomodoroAndroid',
+          'ca-app-pub-9060321586438242/5913420504'),
+      isTrue,
+    );
+  });
+  test('Statistics has its own banner unit with a production fallback', () {
+    expect(
+      hasConstant(config, '_prodBannerStatisticsAndroid',
+          'ca-app-pub-9060321586438242/3037488499'),
+      isTrue,
+    );
+  });
   test(
     'iOS production banner IDs remain unchanged',
     () {

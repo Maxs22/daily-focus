@@ -131,6 +131,14 @@ class MainNavigationScreen extends StatefulWidget {
 class _MainNavigationScreenState extends State<MainNavigationScreen> {
   int _currentIndex = 0;
 
+  @override
+  void initState() {
+    super.initState();
+    if (Get.isRegistered<AdsService>()) {
+      Get.find<AdsService>().setVisibleTab(_currentIndex);
+    }
+  }
+
   final List<Widget> _screens = [
     const PomodoroHomeScreen(),
     const StatisticsScreen(),
@@ -141,7 +149,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
   @override
   void dispose() {
     if (Get.isRegistered<AdsService>()) {
-      Get.find<AdsService>().setStatisticsVisible(false);
+      Get.find<AdsService>().setVisibleTab(null);
     }
     super.dispose();
   }
@@ -180,7 +188,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
         currentIndex: _currentIndex,
         onTap: (index) {
           if (Get.isRegistered<AdsService>()) {
-            Get.find<AdsService>().setStatisticsVisible(index == 1);
+            Get.find<AdsService>().setVisibleTab(index);
           }
           setState(() {
             _currentIndex = index;

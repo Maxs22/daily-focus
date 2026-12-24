@@ -25,7 +25,10 @@ class IntervalPhaseColors {
 }
 
 /// Circular countdown: the arc shows the remaining fraction of the phase.
-class PhaseRing extends StatelessWidget {
+///
+/// The engine ticks once a second, so while [running] the arc sweeps linearly
+/// towards the next tick's value and never rests in between.
+class PhaseRing extends StatefulWidget {
   const PhaseRing({
     super.key,
     required this.progress,
@@ -33,6 +36,8 @@ class PhaseRing extends StatelessWidget {
     required this.size,
     required this.child,
     this.segmentId = 0,
+    this.step = 0,
+    this.running = false,
   });
 
   /// Remaining fraction, 1.0 at phase start and 0.0 at its end.
@@ -41,23 +46,69 @@ class PhaseRing extends StatelessWidget {
   final double size;
   final Widget child;
 
-  /// Changes on every new segment so the arc jumps instead of animating back.
+  /// Changes on every new segment, even when [progress] does not.
   final int segmentId;
+
+  /// Fraction consumed by one second of the phase.
+  final double step;
+
+  /// False while paused, which freezes the arc where it is.
+  final bool running;
+
+  @override
+  State<PhaseRing> createState() => _PhaseRingState();
+}
+
+class _PhaseRingState extends State<PhaseRing>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _arc = AnimationController(
+    vsync: this,
+    value: widget.progress.clamp(0.0, 1.0),
+  );
+
+  @override
+  void initState() {
+    super.initState();
+    _sweep();
+  }
+
+  @override
+  void didUpdateWidget(PhaseRing old) {
+    super.didUpdateWidget(old);
+    final ticked = old.progress != widget.progress ||
+        old.segmentId != widget.segmentId;
+    if (ticked) _arc.value = widget.progress.clamp(0.0, 1.0);
+    if (ticked || old.running != widget.running) _sweep();
+  }
+
+  void _sweep() {
+    if (!widget.running) {
+      _arc.stop();
+      return;
+    }
+    _arc.animateTo(
+      (widget.progress - widget.step).clamp(0.0, 1.0),
+      duration: const Duration(seconds: 1),
+    );
+  }
+
+  @override
+  void dispose() {
+    _arc.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     return SizedBox.square(
-      dimension: size,
-      child: TweenAnimationBuilder<double>(
-        key: ValueKey(segmentId),
-        tween: Tween(end: progress.clamp(0.0, 1.0)),
-        duration: const Duration(milliseconds: 900),
-        curve: Curves.linear,
-        builder: (context, value, child) => CustomPaint(
-          painter: _RingPainter(value, color),
+      dimension: widget.size,
+      child: AnimatedBuilder(
+        animation: _arc,
+        builder: (context, child) => CustomPaint(
+          painter: _RingPainter(_arc.value, widget.color),
           child: Center(child: child),
         ),
-        child: child,
+        child: widget.child,
       ),
     );
   }

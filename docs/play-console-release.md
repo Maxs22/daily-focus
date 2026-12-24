@@ -64,7 +64,7 @@ Un mensaje de build correcto no equivale a autorización para publicar.
 | SyncService en modo local | No prometer sincronización, análisis o push mediante Firebase |
 | Restablecimiento de preferencias | No describirlo como borrado de sesiones/tareas |
 | Sin exportación de estadísticas ni borrado integral conectados a la interfaz | No prometer esas funciones |
-| Banner solo al consultar Estadísticas; sin banners en temporizador/Configuración ni intersticiales | Puede haber recopilación/transmisión a Google; no declarar «solo datos anónimos/agregados» |
+| Banners en Pomodoro y Estadísticas, intersticial en Intervalos; sin banners en Configuración | Puede haber recopilación/transmisión a Google; no declarar «solo datos anónimos/agregados» |
 | Actualización UMP y formulario si corresponde antes de solicitudes; puerta `canRequestAds` | Un fallo inicial de red/consentimiento bloquea anuncios; no demuestra cumplimiento ni que todos los rechazos impidan anuncios limitados |
 | Opciones de privacidad en Configuración si UMP las requiere | Verificar su presencia y efecto en la build con mensajes publicados; no prometer un opt-out universal |
 | Sin nuevas métricas de adquisición o retención | No confundir estadísticas locales con analítica implementada |
@@ -87,7 +87,7 @@ Un mensaje de build correcto no equivale a autorización para publicar.
   opciones de privacidad cuando el SDK la requiera. Rechazar personalización puede
   permitir anuncios limitados; no prometer que todo rechazo elimina todos los anuncios.
 - [ ] Usar solo anuncios de prueba para comprobaciones; no interactuar con anuncios de
-  producción. Confirmar banner únicamente en Estadísticas y ausencia de intersticiales.
+  producción. Confirmar banners en Pomodoro y Estadísticas, e intersticial solo en Intervalos.
   No se han demostrado ingresos ni disponibilidad de inventario.
 
 ## Política y ficha pública

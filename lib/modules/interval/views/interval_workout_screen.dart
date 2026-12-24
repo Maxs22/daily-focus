@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 
+import '../../../core/services/ads_service.dart';
 import '../../../core/services/sound_service.dart';
 import '../models/exercise.dart';
 import '../models/exercise_library.dart';
@@ -25,10 +27,20 @@ class IntervalWorkoutScreen extends StatefulWidget {
     super.key,
     required this.routine,
     CuePlayer? onCue,
-  }) : onCue = onCue ?? _playWithSoundService;
+    Future<void> Function()? onFinished,
+  })  : onCue = onCue ?? _playWithSoundService,
+        onFinished = onFinished ?? _showCompletionInterstitial;
 
   final IntervalRoutine routine;
   final CuePlayer onCue;
+
+  /// Runs once when the routine completes; never while it is in progress.
+  final Future<void> Function() onFinished;
+
+  static Future<void> _showCompletionInterstitial() async {
+    if (!Get.isRegistered<AdsService>()) return;
+    await Get.find<AdsService>().showCompletionInterstitial();
+  }
 
   @override
   State<IntervalWorkoutScreen> createState() => _IntervalWorkoutScreenState();
@@ -47,8 +59,16 @@ class _IntervalWorkoutScreenState extends State<IntervalWorkoutScreen> {
     )..addListener(_refresh);
   }
 
+  bool _finishReported = false;
+
   void _refresh() {
-    if (mounted) setState(() {});
+    if (!mounted) return;
+    setState(() {});
+    if (_engine.isFinished && !_finishReported) {
+      _finishReported = true;
+      // An ad problem must never break the completion summary.
+      widget.onFinished().catchError((Object _) {});
+    }
   }
 
   @override
@@ -174,6 +194,10 @@ class _IntervalWorkoutScreenState extends State<IntervalWorkoutScreen> {
           icon: Icons.play_arrow_rounded,
           onPressed: () {
             setState(() => _started = true);
+            if (Get.isRegistered<AdsService>()) {
+              // Warm up the ad shown when the routine ends.
+              Get.find<AdsService>().preloadInterstitial();
+            }
             _engine.start();
           },
         ),
@@ -225,6 +249,8 @@ class _IntervalWorkoutScreenState extends State<IntervalWorkoutScreen> {
                         color: color,
                         size: ringSize,
                         segmentId: _engine.segmentIndex,
+                        step: segment.seconds == 0 ? 0 : 1 / segment.seconds,
+                        running: _engine.isRunning,
                         child: FittedBox(
                           child: Padding(
                             padding: const EdgeInsets.all(8),

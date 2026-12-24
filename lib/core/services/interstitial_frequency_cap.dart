@@ -1,7 +1,7 @@
 /// Pure rule deciding whether an interstitial may be shown.
 ///
-/// Shown at most once every [minRoutines] confirmed routines AND at least
-/// [minGap] apart, never in the first session, never with ads disabled or
+/// After a selection: once every [minRoutines] confirmed routines AND at least
+/// [minGap] apart. After a finished routine: only [minGap] applies. Both never in the first session, never with ads disabled or
 /// without consent. State is per app run on purpose: a restart only makes
 /// the cap stricter, never looser than the first-session rule.
 class InterstitialFrequencyCap {
@@ -32,9 +32,10 @@ class InterstitialFrequencyCap {
     required bool isFirstSession,
     required bool adsEnabled,
     required bool consentReady,
+    bool requireRoutineCount = true,
   }) {
     if (isFirstSession || !adsEnabled || !consentReady) return false;
-    if (_routinesSinceShown < minRoutines) return false;
+    if (requireRoutineCount && _routinesSinceShown < minRoutines) return false;
     final last = _lastShown;
     if (last != null && _clock().difference(last) < minGap) return false;
     return true;

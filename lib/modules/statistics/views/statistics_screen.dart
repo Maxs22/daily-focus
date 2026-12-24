@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:fl_chart/fl_chart.dart';
-import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:intl/intl.dart';
-import '../../../core/services/ads_service.dart';
+import '../../../core/services/banner_placement.dart';
+import '../../../core/widgets/banner_slot.dart';
 import '../controllers/statistics_controller.dart';
 
 class StatisticsScreen extends StatelessWidget {
@@ -12,14 +12,6 @@ class StatisticsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final StatisticsController controller = Get.put(StatisticsController());
-    
-    // Intentar obtener AdsService
-    AdsService? adsService;
-    try {
-      adsService = Get.find<AdsService>();
-    } catch (e) {
-      // AdsService no está disponible
-    }
     
     return Scaffold(
       backgroundColor: Theme.of(context).colorScheme.surface,
@@ -44,7 +36,7 @@ class StatisticsScreen extends StatelessWidget {
               children: [
                 // Fixed reserved space: loading never shifts statistics content.
                 // Kept away from navigation and action controls.
-                if (adsService != null) _buildBannerSlot(adsService),
+                const BannerSlot(BannerPlacement.statisticsTop),
                 const SizedBox(height: 20),
 
                 // Resumen del día
@@ -67,31 +59,16 @@ class StatisticsScreen extends StatelessWidget {
                 
                 const SizedBox(height: 20),
                 
+                // End of the content, clear of the navigation bar below.
+                const BannerSlot(BannerPlacement.statisticsBottom),
+                
+                const SizedBox(height: 20),
+                
                 const SizedBox(height: 90), // Espacio para la barra de navegación
               ],
             ),
           ),
         ),
-      ),
-    );
-  }
-
-  Widget _buildBannerSlot(AdsService service) {
-    return Center(
-      child: SizedBox(
-        width: AdSize.banner.width.toDouble(),
-        height: AdSize.banner.height.toDouble(),
-        child: LayoutBuilder(builder: (context, constraints) {
-          if (constraints.maxWidth < AdSize.banner.width) {
-            return const SizedBox.shrink();
-          }
-          return Obx(() {
-            final banner = service.statisticsBanner.value;
-            return banner == null
-                ? const SizedBox.shrink()
-                : AdWidget(key: ObjectKey(banner), ad: banner);
-          });
-        }),
       ),
     );
   }

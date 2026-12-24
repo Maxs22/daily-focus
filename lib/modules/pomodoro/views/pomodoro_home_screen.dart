@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
+import '../../../core/services/banner_placement.dart';
+import '../../../core/widgets/banner_slot.dart';
 import '../controllers/pomodoro_controller.dart';
 import '../models/pomodoro_timer.dart';
 import 'widgets/pomodoro_timer_widget.dart';
@@ -19,7 +21,7 @@ class PomodoroHomeScreen extends StatelessWidget {
     
     // Padding consistente
     const double horizontalPadding = 20.0;
-    const double verticalSpacing = 24.0;
+    const double verticalSpacing = 12.0;
 
     return PopScope(
       canPop: false,
@@ -46,10 +48,15 @@ class PomodoroHomeScreen extends StatelessWidget {
                 child: SingleChildScrollView(
                   padding: const EdgeInsets.symmetric(
                     horizontal: horizontalPadding,
-                    vertical: 16,
+                    vertical: 8,
                   ),
                   child: Column(
                     children: [
+                      // Top of the screen, away from the timer controls.
+                      const BannerSlot(BannerPlacement.pomodoro),
+
+                      const SizedBox(height: verticalSpacing),
+
                       // Título y contador de tarea
                       const TaskTitleWidget(),
                       

@@ -185,7 +185,7 @@ static const List<String> soundThemes = [
 - Recordatorios de descanso personalizables
 
 ### Anuncios Discretos
-Además del banner en Estadísticas, el modo Intervalos muestra un anuncio de pantalla completa al confirmar la selección de ejercicios (no al tocar Comenzar ni durante el entrenamiento), como máximo una vez cada 2 rutinas y con 3 minutos de separación; nunca en la primera sesión. Los IDs de producción se leen de `ADMOB_INTERSTITIAL_ANDROID` y `ADMOB_REWARDED_ANDROID` en `.env.production`; si faltan, esos anuncios quedan desactivados.
+Hay banners arriba en Pomodoro y en Estadísticas (arriba y al final). Además, el modo Intervalos muestra un anuncio de pantalla completa al confirmar la selección de ejercicios (no al tocar Comenzar ni durante el entrenamiento), como máximo una vez cada 2 rutinas y con 3 minutos de separación; nunca en la primera sesión. Los IDs de producción se leen de `ADMOB_INTERSTITIAL_ANDROID` y `ADMOB_REWARDED_ANDROID` en `.env.production`; si faltan, esos anuncios quedan desactivados.
 
 - Banner ads en la parte superior e inferior
 - No interrumpen la experiencia del usuario

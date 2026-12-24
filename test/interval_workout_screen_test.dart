@@ -24,6 +24,24 @@ Future<List<IntervalCue>> pump(WidgetTester tester, IntervalRoutine r) async {
 }
 
 void main() {
+  testWidgets('reports a finished routine exactly once', (tester) async {
+    var finished = 0;
+    await tester.pumpWidget(MaterialApp(
+      home: IntervalWorkoutScreen(
+        routine: routine(),
+        onCue: (_) {},
+        onFinished: () async => finished++,
+      ),
+    ));
+    await tester.tap(find.byKey(const Key('start-button')));
+    await tester.pump(const Duration(seconds: 10));
+    expect(finished, 0);
+    await tester.pump(const Duration(seconds: 10));
+    await tester.pump(const Duration(seconds: 10));
+    expect(finished, 1);
+    await tester.pumpWidget(const SizedBox());
+  });
+
   testWidgets('opens idle with total time and does not start by itself',
       (tester) async {
     final cues = await pump(tester, routine());
@@ -114,6 +132,32 @@ void main() {
     await tester.tap(find.byKey(const Key('skip-button'))); // rest
     await tester.pump();
     expect(ring().color, IntervalPhaseColors.rest);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('ring arc keeps moving through every second and freezes on pause',
+      (tester) async {
+    await pump(tester, routine());
+    await tester.tap(find.byKey(const Key('start-button')));
+    await tester.pump(const Duration(seconds: 2)); // work, 5s
+    double arc() => (tester
+            .widget<CustomPaint>(find.descendant(
+                of: find.byKey(const Key('phase-ring')),
+                matching: find.byType(CustomPaint)))
+            .painter as dynamic)
+        .progress as double;
+    var previous = arc();
+    for (var i = 0; i < 9; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(arc(), lessThan(previous), reason: 'stalled at ${(i + 1) * 100}ms');
+      previous = arc();
+    }
+    expect(previous, closeTo(.82, .001));
+    await tester.tap(find.byKey(const Key('toggle-button')));
+    await tester.pump();
+    final paused = arc();
+    await tester.pump(const Duration(seconds: 2));
+    expect(arc(), paused);
     await tester.pumpWidget(const SizedBox());
   });
 

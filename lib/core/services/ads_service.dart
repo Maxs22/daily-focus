@@ -4,35 +4,43 @@ import 'package:flutter/widgets.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:get/get.dart';
 import '../config/admob_config.dart';
+import 'banner_placement.dart';
 import 'interstitial_frequency_cap.dart';
 import 'storage_service.dart';
 
-/// Only the selected Statistics tab may own a banner. Preference is not consent.
+/// One banner and its in-flight request per placement.
+class _BannerState {
+  final view = Rxn<BannerAd>();
+  BannerAd? banner;
+  int generation = 0;
+  int? pendingGeneration;
+}
+
+/// Only placements on the selected tab may own a banner. Preference is not consent.
 class AdsService with WidgetsBindingObserver {
   static final AdsService _instance = AdsService._internal();
   factory AdsService() => _instance;
   AdsService._internal();
 
   StorageService get _storage => Get.find<StorageService>();
-  final statisticsBanner = Rxn<BannerAd>();
+  final _visibility = BannerVisibility();
+  final _banners = {
+    for (final placement in BannerPlacement.values) placement: _BannerState(),
+  };
   final privacyOptionsRequired = false.obs;
   final privacyBusy = false.obs;
-  BannerAd? _banner;
   Future<InitializationStatus>? _initialization;
   bool _started = false;
   bool _disposed = false;
   bool _firstSession = true;
-  bool _visible = false;
   bool _foreground = false;
   bool _consentReady = false;
-  int _generation = 0;
-  int? _pendingGeneration;
 
   bool get _supported => !kIsWeb &&
       (defaultTargetPlatform == TargetPlatform.android ||
        defaultTargetPlatform == TargetPlatform.iOS);
   bool get _eligible => _supported && !_disposed && _started &&
-      !_firstSession && _visible && _foreground && _consentReady &&
+      !_firstSession && _foreground && _consentReady &&
       !privacyBusy.value && _storage.adsEnabled;
 
   /// Called after the first frame, never awaited before runApp.
@@ -67,7 +75,7 @@ class AdsService with WidgetsBindingObserver {
       Get.log('Ads disabled: consent unavailable.');
     } finally {
       privacyBusy.value = false;
-      if (!_disposed) await _ensureBanner();
+      if (!_disposed) await _ensureBanners();
     }
   }
 
@@ -85,7 +93,7 @@ class AdsService with WidgetsBindingObserver {
         !privacyOptionsRequired.value) return;
     privacyBusy.value = true;
     _consentReady = false;
-    _invalidateBanner();
+    _invalidateBanners();
     try {
       final dismissed = Completer<bool>();
       await ConsentForm.showPrivacyOptionsForm((error) {
@@ -98,104 +106,138 @@ class AdsService with WidgetsBindingObserver {
       Get.log('Ads disabled: privacy options unavailable.');
     } finally {
       privacyBusy.value = false;
-      if (!_disposed) await _ensureBanner();
+      if (!_disposed) await _ensureBanners();
     }
   }
 
-  void setStatisticsVisible(bool visible) {
-    if (_visible == visible) return;
-    _visible = visible;
-    _invalidateBanner();
-    if (visible) unawaited(_ensureBanner());
+  Rxn<BannerAd> bannerFor(BannerPlacement placement) => _banners[placement]!.view;
+
+  void setVisibleTab(int? tab) {
+    if (_visibility.tab == tab) return;
+    _visibility.tab = tab;
+    _invalidateBanners();
+    unawaited(_ensureBanners());
+  }
+
+  void mountBanner(BannerPlacement placement) {
+    _visibility.mount(placement);
+    // Deferred: this runs during build, where observables must not change.
+    scheduleMicrotask(() => unawaited(_ensureBanner(placement)));
+  }
+
+  void unmountBanner(BannerPlacement placement) {
+    _visibility.unmount(placement);
+    scheduleMicrotask(() {
+      if (!_visibility.isActive(placement)) _invalidateBanner(placement);
+    });
   }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     _foreground = state == AppLifecycleState.resumed;
-    _invalidateBanner();
-    if (_foreground) unawaited(_ensureBanner());
+    _invalidateBanners();
+    if (_foreground) unawaited(_ensureBanners());
   }
 
-  bool _current(int generation) => generation == _generation && _eligible;
+  bool _current(BannerPlacement placement, int generation) =>
+      generation == _banners[placement]!.generation &&
+      _eligible &&
+      _visibility.isActive(placement);
 
-  Future<void> _ensureBanner() async {
-    if (!_eligible || _banner != null || _pendingGeneration == _generation) return;
-    final generation = _generation;
-    _pendingGeneration = generation;
+  Future<void> _ensureBanners() async {
+    await Future.wait(BannerPlacement.values.map(_ensureBanner));
+  }
+
+  Future<void> _ensureBanner(BannerPlacement placement) async {
+    final slot = _banners[placement]!;
+    if (!_eligible || !_visibility.isActive(placement) || slot.banner != null ||
+        slot.pendingGeneration == slot.generation) return;
+    final generation = slot.generation;
+    slot.pendingGeneration = generation;
     try {
-      final unitId = defaultTargetPlatform == TargetPlatform.android
-          ? AdMobConfig.bannerIdAndroid : AdMobConfig.bannerIdIOS;
+      final unitId = defaultTargetPlatform != TargetPlatform.android
+          ? AdMobConfig.bannerIdIOS
+          : placement == BannerPlacement.pomodoro
+              ? AdMobConfig.bannerPomodoroIdAndroid
+              : AdMobConfig.bannerStatisticsIdAndroid;
       if (!AdMobConfig.isValidBannerId(unitId)) {
         Get.log('Ads disabled: invalid banner configuration.');
         return;
       }
-      if (!await ConsentInformation.instance.canRequestAds() || !_current(generation)) return;
+      if (!await ConsentInformation.instance.canRequestAds() ||
+          !_current(placement, generation)) return;
       // A shared Future makes initialization single-flight, including failures.
       _initialization ??= MobileAds.instance.initialize();
       await _initialization;
       // Eligibility may have changed while initialization was in flight.
-      if (!_current(generation) ||
-          !await ConsentInformation.instance.canRequestAds() || !_current(generation)) return;
+      if (!_current(placement, generation) ||
+          !await ConsentInformation.instance.canRequestAds() ||
+          !_current(placement, generation)) return;
       final banner = BannerAd(
         adUnitId: unitId,
         size: AdSize.banner,
         request: const AdRequest(),
         listener: BannerAdListener(
-          onAdLoaded: (ad) => unawaited(_acceptBanner(ad, generation)),
+          onAdLoaded: (ad) => unawaited(_acceptBanner(ad, placement, generation)),
           onAdFailedToLoad: (ad, _) {
-            if (identical(_banner, ad)) _invalidateBanner();
+            if (identical(slot.banner, ad)) _invalidateBanner(placement);
             else ad.dispose();
-            Get.log('Statistics banner unavailable.');
+            Get.log('Banner unavailable: ${placement.name}.');
           },
         ),
       );
-      _banner = banner;
+      slot.banner = banner;
       await banner.load();
     } catch (_) {
-      if (generation == _generation) _invalidateBanner();
+      if (generation == slot.generation) _invalidateBanner(placement);
       Get.log('Ads disabled: banner initialization unavailable.');
     } finally {
-      if (_pendingGeneration == generation) _pendingGeneration = null;
+      if (slot.pendingGeneration == generation) slot.pendingGeneration = null;
     }
   }
 
-  Future<void> _acceptBanner(Ad ad, int generation) async {
+  Future<void> _acceptBanner(
+      Ad ad, BannerPlacement placement, int generation) async {
+    final slot = _banners[placement]!;
     try {
-      if (_current(generation) && identical(_banner, ad) &&
+      if (_current(placement, generation) && identical(slot.banner, ad) &&
           await ConsentInformation.instance.canRequestAds() &&
-          _current(generation) && identical(_banner, ad)) {
-        statisticsBanner.value = ad as BannerAd;
+          _current(placement, generation) && identical(slot.banner, ad)) {
+        slot.view.value = ad as BannerAd;
         return;
       }
     } catch (_) {
       Get.log('Ads disabled: request eligibility unavailable.');
     }
-    if (identical(_banner, ad)) _invalidateBanner();
+    if (identical(slot.banner, ad)) _invalidateBanner(placement);
     else ad.dispose();
   }
 
-  void _invalidateBanner() {
-    _generation++;
-    statisticsBanner.value = null;
-    final banner = _banner;
-    _banner = null;
+  void _invalidateBanner(BannerPlacement placement) {
+    final slot = _banners[placement]!;
+    slot.generation++;
+    slot.view.value = null;
+    final banner = slot.banner;
+    slot.banner = null;
     banner?.dispose();
   }
 
+  void _invalidateBanners() => BannerPlacement.values.forEach(_invalidateBanner);
+
   void setAdsEnabled(bool enabled) {
     _storage.adsEnabled = enabled;
-    _invalidateBanner();
-    if (enabled) unawaited(_ensureBanner());
+    _invalidateBanners();
+    if (enabled) unawaited(_ensureBanners());
   }
 
   void reloadAllBanners() {
-    _invalidateBanner();
-    unawaited(_ensureBanner());
+    _invalidateBanners();
+    unawaited(_ensureBanners());
   }
 
   bool get adsEnabled => _storage.adsEnabled;
 
-  // ---- Interstitial (after the interval routine selection) and rewarded ----
+  // ---- Interstitial (after selection and after a finished routine), rewarded ----
   // debugPrint stays active in release; messages never include unit IDs.
   void _fullScreenLog(String message) =>
       debugPrint('[DailyFocusAds] $message');
@@ -251,15 +293,24 @@ class AdsService with WidgetsBindingObserver {
 
   /// Call once when the user confirms an exercise selection. Completes when
   /// the ad is dismissed, or immediately when nothing is shown. Never throws.
-  Future<void> showSelectionInterstitial() async {
+  Future<void> showSelectionInterstitial() {
+    _cap.registerRoutine();
+    return _showInterstitial(requireRoutineCount: true);
+  }
+
+  /// Call once when a routine is completed. Same contract as above.
+  Future<void> showCompletionInterstitial() =>
+      _showInterstitial(requireRoutineCount: false);
+
+  Future<void> _showInterstitial({required bool requireRoutineCount}) async {
     try {
-      _cap.registerRoutine();
       final ad = _interstitial;
       final allowed = _fullScreenAllowed &&
           _cap.shouldShow(
             isFirstSession: _firstSession,
             adsEnabled: _storage.adsEnabled,
             consentReady: _consentReady,
+            requireRoutineCount: requireRoutineCount,
           );
       if (!allowed || ad == null) {
         unawaited(preloadInterstitial());
@@ -335,6 +386,6 @@ class AdsService with WidgetsBindingObserver {
     _interstitial?.dispose();
     _interstitial = null;
     WidgetsBinding.instance.removeObserver(this);
-    _invalidateBanner();
+    _invalidateBanners();
   }
 }

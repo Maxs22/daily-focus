@@ -105,10 +105,9 @@ class TaskTitleWidget extends StatelessWidget {
                 textInputAction: TextInputAction.done,
               ),
               
-              const SizedBox(height: 12),
-              
               // Contador de sesión y botón de completar
               if (currentTitle.isNotEmpty) ...[
+                const SizedBox(height: 12),
                 Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(

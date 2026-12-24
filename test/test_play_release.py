@@ -67,7 +67,8 @@ class ReleaseTests(unittest.TestCase):
         self.assertResult(self.cli('prepare-config'))
         production = (self.root / '.env.production').read_text()
         self.assertEqual(production, 'ADMOB_APP_ID_ANDROID=ca-app-pub-9060321586438242~1420669787\n'
-                         'ADMOB_BANNER_ANDROID=ca-app-pub-9060321586438242/1635859645\n')
+                         'ADMOB_BANNER_ANDROID=ca-app-pub-9060321586438242/1635859645\n'
+                         'ADMOB_INTERSTITIAL_ANDROID=ca-app-pub-9060321586438242/4180702289\n')
         development = (self.root / '.env.development').read_text()
         self.assertIn('ca-app-pub-3940256099942544/6300978111', development)
         self.assertNotIn('fake', production + development)

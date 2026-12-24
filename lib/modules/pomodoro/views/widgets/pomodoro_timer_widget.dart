@@ -19,7 +19,7 @@ class PomodoroTimerWidget extends StatelessWidget {
           // Indicador de tipo de timer
           TimerTypeIndicatorWidget(timer: timer),
           
-          const SizedBox(height: 30),
+          const SizedBox(height: 16),
           
           // Círculo del timer con tiempo dentro
           TimerCircleWidget(
