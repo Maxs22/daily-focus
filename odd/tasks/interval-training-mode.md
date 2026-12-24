@@ -41,3 +41,15 @@ Status: planned (exploration done inline; explorer subagent failed with invalid_
 - L10 (2026-12-11): "continua" -> T13 done; figures, completion badge and centered summary verified on A12 (work, rest, finish screenshots). Suite 90/90. All S8 tasks done; T5 still blocked.
 - L11 (2026-12-11): "cangrejo , plancha con toque de hombro" -> added crab_walk and shoulder_taps with poses (library now 18, within S7 15-20).
 - L12 (2026-12-11): "ondas alternas, santos en los esteps" -> added rope_waves (assumed battle-rope alternating waves) and step_jumps, with drawn equipment (ropes, step box; bench added to tricep_dips). Library now 20 = S7 upper bound; first equipment exercises (S7 said bodyweight).
+
+## Exercise sections (2026-12-24)
+- S10: "podemos separarlo por seccion para agregar algunos mas todos los palof todas las sentadillas , todo los congrejos las flexiones de brazo tdoas las variantes". Check: builder groups exercises in collapsible sections; squat, push-up, crab and Palof variants exist with own text and own poses. Supersedes the 15-20 cap of S7.
+- T14 (S10): Section model, ~27 new exercises with poses/equipment, sectioned builder, tests first. Route: inline. Commit: none (awaiting user order). Done: 47 exercises in 7 sections; suite 95/95; poses reviewed on a rendered sheet, not on device; wide and diamond push-ups (front view) read weakly.
+- S11 (2026-12-24): "si actualiza la que hay y ponemos un anuncio de pantalla completa cuando termina la rutina". Check: one interstitial when a routine completes, never during it; same consent/first-session/3-minute rules.
+- T15 (S11): Completion interstitial + update debug app on A12. Route: inline, tests first. Suite 97/97. Commit: none (awaiting user order).
+- S12 (2026-12-24): "el circulo deberia ser mas fluido ahora parece que se frena en cada segundo". Check: ring moves through the whole second and freezes on pause.
+- T16 (S12): Continuous PhaseRing sweep, test-first (RED stalled at 100ms, suite 98/98). Route: inline. Commit: none (awaiting user order). T15 verified on A12: test interstitial shown after a finished preset, summary behind it.
+- L13 (2026-12-24): user created the interstitial unit; added ADMOB_INTERSTITIAL_ANDROID to scripts/play_release.py (test RED then 13/13), local .env.production edited by the user. Closes L5 for interstitial; rewarded still unset.
+- S13 (2026-12-24): "puedo agregar otro banner en la pantlla de pomodoro y otro en estadisticas" / "dale". Owner supersedes the Statistics-only banner decision. Units: Pomodoro .../5913420504, Statistics .../3037488499 (both Statistics banners).
+- T17 (S13): BannerPlacement slots, per-screen units, docs. Suite 102/102, script 13/13. A12: test banners seen on Pomodoro and Statistics top; middle banner not seen (no data). Open: Iniciar/Reiniciar now below the fold on A12. Commit: none.
+- S14 (2026-12-24): "pasa algo si mostramos los 2 una abajo y el otro arriba" / "genial". Second Statistics banner now at the end, always shown. Pomodoro compacted: Iniciar/Reiniciar visible with the banner on A12 (closes T17 open item when no task title is set).
