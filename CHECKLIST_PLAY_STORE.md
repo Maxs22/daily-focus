@@ -12,7 +12,7 @@ La lista de bloqueo y verificación manual está en [docs/play-console-release.m
 - [ ] Validar firma, certificado de carga y versión contra la aplicación existente en Play
 - [ ] Verificar el SDK efectivo y requisitos vigentes de Google Play
 - [ ] Configurar/publicar mensajes UMP en AdMob y completar declaraciones manuales de Console
-- [ ] Verificar banner solo en Estadísticas, sin banners en temporizador/Configuración ni intersticiales
+- [ ] Verificar banners en Pomodoro y Estadísticas, ninguno en Intervalos/Configuración, e intersticial solo en Intervalos
 - [ ] Verificar actualización/formulario UMP antes de solicitudes y puerta `canRequestAds`
 - [ ] Verificar fallo inicial de red/consentimiento sin anuncios y opciones de privacidad
       en Configuración cuando el SDK las requiera
@@ -132,7 +132,7 @@ descripción corta (80) y completa (4000 caracteres). Se conserva el posicionami
 Pomodoro para estudio y trabajo; no copiar notas internas ni textos antiguos con
 funciones no implementadas, hashtags, testimonios o garantías de ranking.
 
-La ficha declara el banner de AdMob solo en Estadísticas, sin anuncios en temporizador
+La ficha declara banners de AdMob en Pomodoro y Estadísticas, sin anuncios
 ni Configuración y sin intersticiales. No se añaden métricas de adquisición o retención.
 Las notas de actualización están en [NOTAS_VERSION.txt](NOTAS_VERSION.txt), pendientes
 de validar contra la build antes de copiarlas en Console.

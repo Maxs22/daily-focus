@@ -6,6 +6,7 @@ import 'package:http/http.dart' as http;
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:permission_handler/permission_handler.dart';
+import 'package:daily_focus/core/widgets/app_button.dart';
 
 /// Servicio simple para manejar actualizaciones de la app
 /// Verifica versiones y descarga APK si es necesario
@@ -188,9 +189,9 @@ class UpdateService extends GetxService {
             ],
           ),
           actions: [
-            TextButton(
+            AppButton.text(
+              label: 'Entendido',
               onPressed: () => Get.back(),
-              child: const Text('Entendido'),
             ),
           ],
         ),
@@ -229,16 +230,16 @@ class UpdateService extends GetxService {
           ],
         ),
         actions: [
-          TextButton(
+          AppButton.text(
+            label: 'Más tarde',
             onPressed: () => Get.back(),
-            child: const Text('Más tarde'),
           ),
-          ElevatedButton(
+          AppButton.primary(
+            label: 'Actualizar',
             onPressed: () {
               Get.back();
               downloadAndInstall();
             },
-            child: const Text('Actualizar'),
           ),
         ],
       ),

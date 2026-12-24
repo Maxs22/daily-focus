@@ -5,6 +5,7 @@ Una aplicación de productividad profesional que implementa la técnica Pomodoro
 ## 🚀 Características
 
 - **Timer Pomodoro**: Timer configurable de 25 minutos con descansos cortos y largos
+- **Modo Intervalos**: Entrenamiento por intervalos (Tabata, HIIT) con ejercicios seleccionables, avisos sonoros y opción de ocultar los ejercicios
 - **Arquitectura MVVM**: Implementada con GetX para gestión de estado eficiente
 - **Almacenamiento Local**: GetStorage para configuración y SQLite para historial
 - **Sincronización**: Firebase para sincronizar datos entre dispositivos
@@ -33,6 +34,15 @@ Una aplicación de productividad profesional que implementa la técnica Pomodoro
 - Selector de tipo de timer (Pomodoro, Receso, Descanso)
 - Progreso hacia meta diaria
 - Estadísticas de sesión actual
+
+### Pantalla de Intervalos
+- Rutinas listas (Tabata piernas, Cuerpo completo, Core) con un toque
+- **Armar rutina**: elegir ejercicios de la biblioteca propia, trabajo, descanso, rondas y preparación
+- Interruptor **Mostrar ejercicios**: apagado, funciona como un temporizador de intervalos puro
+- Durante el entrenamiento: ejercicio actual con animación de dos poses y "Sigue: ..."
+- Avisos: cuenta regresiva 3-2-1, inicio de trabajo, inicio de descanso y fin; respetan los ajustes de sonido y vibración
+- Las rutinas propias se guardan en el dispositivo
+- Limitación actual: el temporizador no tiene servicio en segundo plano; mantener la app abierta durante el entrenamiento
 
 ### Pantalla de Configuración
 - **Duraciones**: Configuración de tiempos para Pomodoro, recesos y descansos
@@ -175,6 +185,8 @@ static const List<String> soundThemes = [
 - Recordatorios de descanso personalizables
 
 ### Anuncios Discretos
+Hay banners arriba en Pomodoro y en Estadísticas (arriba y al final). Además, el modo Intervalos muestra un anuncio de pantalla completa al confirmar la selección de ejercicios (no al tocar Comenzar ni durante el entrenamiento), como máximo una vez cada 2 rutinas y con 3 minutos de separación; nunca en la primera sesión. Los IDs de producción se leen de `ADMOB_INTERSTITIAL_ANDROID` y `ADMOB_REWARDED_ANDROID` en `.env.production`; si faltan, esos anuncios quedan desactivados.
+
 - Banner ads en la parte superior e inferior
 - No interrumpen la experiencia del usuario
 - Configurables por el usuario

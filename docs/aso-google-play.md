@@ -49,7 +49,7 @@ vigentes de Play antes de cargar los archivos.
 | Inicio automático opcional | Preferencias de `SettingsController` y `_completeTimer` | Solo en primer plano; no prometer ciclos continuos con la app cerrada |
 | Tareas y meta diaria | `PomodoroController.createTask`, `completeCurrentTask` y `dailyGoalProgress` | No afirmar que mejora la productividad en un porcentaje |
 | Resumen de hoy y sesiones recientes | `StatisticsController` y `StatisticsScreen` | No anunciar un panel semanal/mensual ni historial ilimitado |
-| Banner solo en Estadísticas, sin intersticiales | `AdsService` y `StatisticsScreen`; sin banners en temporizador o Configuración | Pendiente de verificar en la build; no prometer disponibilidad de anuncios ni ingresos |
+| Banners en Pomodoro y Estadísticas; intersticial en Intervalos | `AdsService` y `BannerSlot`; sin banners en Intervalos ni Configuración | Pendiente de verificar en la build; no prometer disponibilidad de anuncios ni ingresos |
 | Consentimiento antes de solicitudes | Actualización/formulario UMP y puerta `canRequestAds`; opciones de privacidad en Configuración si el SDK las requiere | Un fallo inicial de red/consentimiento bloquea anuncios; rechazar personalización puede permitir anuncios limitados |
 
 El diagnóstico previo y [la revisión de release](play-console-release.md) también

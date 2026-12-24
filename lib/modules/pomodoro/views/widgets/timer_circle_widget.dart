@@ -58,7 +58,9 @@ class _TimerCircleWidgetState extends State<TimerCircleWidget>
 
   @override
   Widget build(BuildContext context) {
-    final size = 280.0;
+    // Shrinks on short screens so the controls stay visible under the banner.
+    final size =
+        (MediaQuery.sizeOf(context).height * .28).clamp(200.0, 280.0).toDouble();
     final strokeWidth = 12.0;
     
     // Obtener colores del tema actual del context

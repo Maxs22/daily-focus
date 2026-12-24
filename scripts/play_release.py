@@ -30,7 +30,8 @@ def prepare_config():
         Path('.env.development'): ('ADMOB_APP_ID_ANDROID=ca-app-pub-3940256099942544~3347511713\n'
                                   'ADMOB_BANNER_ANDROID=ca-app-pub-3940256099942544/6300978111\n'),
         Path('.env.production'): ('ADMOB_APP_ID_ANDROID=ca-app-pub-9060321586438242~1420669787\n'
-                                 'ADMOB_BANNER_ANDROID=ca-app-pub-9060321586438242/1635859645\n'),
+                                 'ADMOB_BANNER_ANDROID=ca-app-pub-9060321586438242/1635859645\n'
+                                 'ADMOB_INTERSTITIAL_ANDROID=ca-app-pub-9060321586438242/4180702289\n'),
     }
     if any(p.exists() or p.is_symlink() for p in files):
         raise ValueError('target already exists')

@@ -26,6 +26,7 @@ import 'modules/pomodoro/views/pomodoro_home_screen.dart';
 import 'modules/pomodoro/views/onboarding_screen.dart';
 import 'modules/statistics/views/statistics_screen.dart';
 import 'modules/settings/views/settings_screen.dart';
+import 'modules/interval/views/interval_home_screen.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -130,16 +131,25 @@ class MainNavigationScreen extends StatefulWidget {
 class _MainNavigationScreenState extends State<MainNavigationScreen> {
   int _currentIndex = 0;
 
+  @override
+  void initState() {
+    super.initState();
+    if (Get.isRegistered<AdsService>()) {
+      Get.find<AdsService>().setVisibleTab(_currentIndex);
+    }
+  }
+
   final List<Widget> _screens = [
     const PomodoroHomeScreen(),
     const StatisticsScreen(),
+    IntervalHomeScreen(),
     const SettingsScreen(),
   ];
 
   @override
   void dispose() {
     if (Get.isRegistered<AdsService>()) {
-      Get.find<AdsService>().setStatisticsVisible(false);
+      Get.find<AdsService>().setVisibleTab(null);
     }
     super.dispose();
   }
@@ -165,6 +175,11 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
             label: 'Estadísticas',
           ),
           LiquidGlassBottomBarItem(
+            icon: Iconsax.flash_1_copy,
+            activeIcon: Iconsax.flash_1_copy,
+            label: 'Intervalos',
+          ),
+          LiquidGlassBottomBarItem(
             icon: Iconsax.setting_2_copy,
             activeIcon: Iconsax.setting_2_copy,
             label: 'Ajustes',
@@ -173,7 +188,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
         currentIndex: _currentIndex,
         onTap: (index) {
           if (Get.isRegistered<AdsService>()) {
-            Get.find<AdsService>().setStatisticsVisible(index == 1);
+            Get.find<AdsService>().setVisibleTab(index);
           }
           setState(() {
             _currentIndex = index;

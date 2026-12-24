@@ -25,6 +25,8 @@ class AdMobConfig {
   
   static const String _prodBannerAndroid = 'ca-app-pub-9060321586438242/1635859645';
   static const String _prodBannerIOS = 'ca-app-pub-9060321586438242/1042122189';
+  static const String _prodBannerPomodoroAndroid = 'ca-app-pub-9060321586438242/5913420504';
+  static const String _prodBannerStatisticsAndroid = 'ca-app-pub-9060321586438242/3037488499';
   
 
   // ============================================
@@ -69,6 +71,20 @@ class AdMobConfig {
     }
   }
   
+  /// Own unit for the Pomodoro screen, to report its earnings apart.
+  static String get bannerPomodoroIdAndroid {
+    if (isDevelopment) return _devBannerAndroid;
+    final id = _fromEnv('ADMOB_BANNER_POMODORO_ANDROID');
+    return id.isEmpty ? _prodBannerPomodoroAndroid : id;
+  }
+
+  /// Own unit shared by both Statistics banners.
+  static String get bannerStatisticsIdAndroid {
+    if (isDevelopment) return _devBannerAndroid;
+    final id = _fromEnv('ADMOB_BANNER_STATISTICS_ANDROID');
+    return id.isEmpty ? _prodBannerStatisticsAndroid : id;
+  }
+
   /// Reject malformed/empty IDs and Google's sample publisher in release.
   /// Never log the configured value.
   static bool isValidBannerId(String id) {
@@ -76,6 +92,36 @@ class AdMobConfig {
     return !kReleaseMode || !id.startsWith('ca-app-pub-3940256099942544/');
   }
   
+  // ============================================
+  // Interstitial y recompensado
+  // ============================================
+  // Dev: IDs de prueba de Google. Producción: solo desde .env, SIN valor por
+  // defecto; si falta o es inválido la función queda deshabilitada.
+  static const String _devInterstitialAndroid =
+      'ca-app-pub-3940256099942544/1033173712';
+  static const String _devRewardedAndroid =
+      'ca-app-pub-3940256099942544/5224354917';
+
+  static String _fromEnv(String key) {
+    try {
+      return dotenv.get(key, fallback: '');
+    } catch (_) {
+      return '';
+    }
+  }
+
+  static String get interstitialIdAndroid => isDevelopment
+      ? _devInterstitialAndroid
+      : _fromEnv('ADMOB_INTERSTITIAL_ANDROID');
+
+  static String get rewardedIdAndroid => isDevelopment
+      ? _devRewardedAndroid
+      : _fromEnv('ADMOB_REWARDED_ANDROID');
+
+  static bool isValidInterstitialId(String id) => isValidBannerId(id);
+
+  static bool isValidRewardedId(String id) => isValidBannerId(id);
+
   /// Información del entorno actual
   static String get environmentInfo {
     return isDevelopment 

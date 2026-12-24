@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
+import 'package:daily_focus/core/widgets/app_button.dart';
 
 class AppUtils {
   // Formatear tiempo en formato MM:SS
@@ -82,24 +83,21 @@ class AppUtils {
     required String message,
     String confirmText = 'Confirmar',
     String cancelText = 'Cancelar',
-    Color? confirmColor,
+    bool isDestructive = false,
   }) async {
     final result = await Get.dialog<bool>(
       AlertDialog(
         title: Text(title),
         content: Text(message),
         actions: [
-          TextButton(
+          AppButton.text(
+            label: cancelText,
             onPressed: () => Get.back(result: false),
-            child: Text(cancelText),
           ),
-          ElevatedButton(
+          AppButton.primary(
+            label: confirmText,
+            isDestructive: isDestructive,
             onPressed: () => Get.back(result: true),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: confirmColor ?? Get.theme.colorScheme.primary,
-              foregroundColor: Colors.white,
-            ),
-            child: Text(confirmText),
           ),
         ],
       ),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../../../core/services/sync_service_simple.dart';
+import 'package:daily_focus/core/widgets/app_button.dart';
 
 class SyncSettingsWidget extends StatelessWidget {
   const SyncSettingsWidget({super.key});
@@ -82,29 +83,21 @@ class SyncSettingsWidget extends StatelessWidget {
             Row(
               children: [
                 Expanded(
-                  child: ElevatedButton.icon(
-                    onPressed: syncService.isSyncing 
-                        ? null 
-                        : () => syncService.forceSync(),
-                    icon: Icon(
-                      syncService.isSyncing 
-                          ? Icons.sync 
-                          : Icons.cloud_sync,
-                      size: 18,
-                    ),
-                    label: Text(
-                      syncService.isSyncing ? 'Sincronizando...' : 'Sincronizar',
-                    ),
+                  child: AppButton.primary(
+                    label: syncService.isSyncing ? 'Sincronizando...' : 'Sincronizar',
+                    icon: Icons.cloud_sync,
+                    isLoading: syncService.isSyncing,
+                    onPressed: () => syncService.forceSync(),
                   ),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
-                  child: OutlinedButton.icon(
-                    onPressed: syncService.isSyncing 
-                        ? null 
+                  child: AppButton.outline(
+                    label: 'Info',
+                    icon: Icons.info_outline,
+                    onPressed: syncService.isSyncing
+                        ? null
                         : () => _showSyncInfo(context),
-                    icon: const Icon(Icons.info_outline, size: 18),
-                    label: const Text('Info'),
                   ),
                 ),
               ],
@@ -185,9 +178,9 @@ class SyncSettingsWidget extends StatelessWidget {
           ],
         ),
         actions: [
-          TextButton(
+          AppButton.text(
+            label: 'Entendido',
             onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Entendido'),
           ),
         ],
       ),

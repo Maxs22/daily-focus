@@ -6,6 +6,7 @@ import 'widgets/duration_settings_widget.dart';
 import 'widgets/theme_settings_widget.dart';
 import 'widgets/other_settings_widget.dart';
 import 'widgets/update_progress_widget.dart';
+import 'package:daily_focus/core/widgets/app_button.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -125,25 +126,14 @@ class SettingsScreen extends StatelessWidget {
             ),
             const SizedBox(height: 16),
             
-            Obx(() => ElevatedButton.icon(
-              onPressed: updateService.isChecking 
-                  ? null 
-                  : () => updateService.checkForUpdates(),
-              icon: Icon(
-                updateService.isChecking 
-                    ? Icons.hourglass_empty 
-                    : Icons.search,
-              ),
-              label: Text(
-                updateService.isChecking 
-                    ? 'Verificando...' 
-                    : 'Verificar Actualizaciones',
-              ),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Get.theme.colorScheme.primary,
-                foregroundColor: Get.theme.colorScheme.onPrimary,
-                minimumSize: const Size(double.infinity, 48),
-              ),
+            Obx(() => AppButton.primary(
+              label: updateService.isChecking
+                  ? 'Verificando...'
+                  : 'Verificar Actualizaciones',
+              icon: Icons.search,
+              isLoading: updateService.isChecking,
+              isExpanded: true,
+              onPressed: () => updateService.checkForUpdates(),
             )),
             
             const SizedBox(height: 12),

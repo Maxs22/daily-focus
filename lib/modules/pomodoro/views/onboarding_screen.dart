@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../../core/services/storage_service.dart';
 import '../../../main.dart' show MainNavigationScreen;
+import 'package:daily_focus/core/widgets/app_button.dart';
 
 class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({super.key});
@@ -162,20 +163,21 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         children: [
           // Botón anterior
           if (_currentPage > 0)
-            TextButton(
+            AppButton.text(
+              label: 'Anterior',
               onPressed: () {
                 _pageController.previousPage(
                   duration: const Duration(milliseconds: 300),
                   curve: Curves.easeInOut,
                 );
               },
-              child: const Text('Anterior'),
             )
           else
             const SizedBox(width: 80),
           
           // Botón siguiente/completar
-          ElevatedButton(
+          AppButton.primary(
+            label: isLastPage ? 'Comenzar' : 'Siguiente',
             onPressed: () {
               if (isLastPage) {
                 _completeOnboarding();
@@ -186,20 +188,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 );
               }
             },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Get.theme.colorScheme.primary,
-              foregroundColor: Get.theme.colorScheme.onPrimary,
-              padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 12),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(25),
-              ),
-            ),
-            child: Text(
-              isLastPage ? 'Comenzar' : 'Siguiente',
-              style: const TextStyle(
-                fontWeight: FontWeight.w600,
-              ),
-            ),
           ),
         ],
       ),

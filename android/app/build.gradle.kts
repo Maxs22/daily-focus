@@ -60,10 +60,6 @@ android {
         isCoreLibraryDesugaringEnabled = true
     }
 
-    kotlinOptions {
-        jvmTarget = JavaVersion.VERSION_11.toString()
-    }
-
     defaultConfig {
         applicationId = "com.dailyfocus.app.daily_focus"
         minSdk = flutter.minSdkVersion
@@ -117,6 +113,12 @@ android {
 tasks.configureEach {
     if (name.contains("release", ignoreCase = true) && name != "validateReleaseSigning") {
         dependsOn(validateReleaseSigning)
+    }
+}
+
+kotlin {
+    compilerOptions {
+        jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_11
     }
 }
 

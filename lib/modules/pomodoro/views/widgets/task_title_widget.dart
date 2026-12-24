@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../controllers/pomodoro_controller.dart';
+import 'package:daily_focus/core/widgets/app_button.dart';
 
 class TaskTitleWidget extends StatelessWidget {
   const TaskTitleWidget({super.key});
@@ -104,10 +105,9 @@ class TaskTitleWidget extends StatelessWidget {
                 textInputAction: TextInputAction.done,
               ),
               
-              const SizedBox(height: 12),
-              
               // Contador de sesión y botón de completar
               if (currentTitle.isNotEmpty) ...[
+                const SizedBox(height: 12),
                 Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
@@ -147,21 +147,11 @@ class TaskTitleWidget extends StatelessWidget {
                       // Botón de completar tarea
                       if (sessionPomodoros > 0 && !isRunning) ...[
                         const SizedBox(height: 12),
-                        SizedBox(
-                          width: double.infinity,
-                          child: ElevatedButton.icon(
-                            onPressed: () => _showCompleteTaskDialog(context, controller),
-                            icon: const Icon(Iconsax.tick_circle_copy, size: 20),
-                            label: const Text('Completar Tarea'),
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: Get.theme.colorScheme.primary,
-                              foregroundColor: Get.theme.colorScheme.onPrimary,
-                              padding: const EdgeInsets.symmetric(vertical: 12),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(8),
-                              ),
-                            ),
-                          ),
+                        AppButton.primary(
+                          label: 'Completar Tarea',
+                          icon: Iconsax.tick_circle_copy,
+                          isExpanded: true,
+                          onPressed: () => _showCompleteTaskDialog(context, controller),
                         ),
                       ],
                     ],
@@ -217,11 +207,13 @@ class TaskTitleWidget extends StatelessWidget {
           '¿Deseas reiniciar la sesión actual? Esto borrará el contador de pomodoros y descansos.',
         ),
         actions: [
-          TextButton(
+          AppButton.text(
+            label: 'Cancelar',
             onPressed: () => Get.back(),
-            child: const Text('Cancelar'),
           ),
-          ElevatedButton(
+          AppButton.primary(
+            label: 'Reiniciar',
+            isDestructive: true,
             onPressed: () {
               controller.resetSession();
               Get.back();
@@ -232,7 +224,6 @@ class TaskTitleWidget extends StatelessWidget {
                 duration: const Duration(seconds: 2),
               );
             },
-            child: const Text('Reiniciar'),
           ),
         ],
       ),
@@ -343,21 +334,17 @@ class TaskTitleWidget extends StatelessWidget {
           ],
         ),
         actions: [
-          TextButton(
+          AppButton.text(
+            label: 'Cancelar',
             onPressed: () => Get.back(),
-            child: const Text('Cancelar'),
           ),
-          ElevatedButton.icon(
+          AppButton.primary(
+            label: 'Completar',
+            icon: Iconsax.tick_circle_copy,
             onPressed: () async {
               Get.back();
               await controller.completeCurrentTask();
             },
-            icon: const Icon(Iconsax.tick_circle_copy, size: 18),
-            label: const Text('Completar'),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Get.theme.colorScheme.primary,
-              foregroundColor: Get.theme.colorScheme.onPrimary,
-            ),
           ),
         ],
       ),
