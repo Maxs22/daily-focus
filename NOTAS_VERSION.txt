@@ -1,6 +1,6 @@
 NOTAS DE LA ACTUALIZACIÓN — DAILY FOCUS
 Idioma propuesto para Console: español (Latinoamérica).
-Versión generada: 2.0.0, código 13. Estado interno: AAB firmado e integridad comprobada; no publicado.
+Versión generada: 2.0.0, código 14. Estado interno: AAB firmado e integridad comprobada; no publicado.
 Banner de prueba y ubicación confirmados por el responsable; anuncios reales e ingresos no verificados.
 Copiar solo el bloque público tras validar la build que se distribuirá.
 

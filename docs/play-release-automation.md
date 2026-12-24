@@ -58,7 +58,7 @@ publicación en curso; no usarla como cola garantizada de múltiples lanzamiento
 ## Puertas y tratamiento de credenciales
 
 La ejecución usa checkout sin credenciales persistentes, permisos `contents: read`,
-Java Temurin 17 y Flutter 3.50.4, con acciones fijadas por SHA. Tras validar tag y
+Java Temurin 21 y Flutter 3.50.4, con acciones fijadas por SHA. Tras validar tag y
 ascendencia, genera ambos assets `.env` solo con IDs públicos de AdMob de Android:
 producción `ca-app-pub-9060321586438242~1420669787` y banner
 `ca-app-pub-9060321586438242/1635859645`; desarrollo usa los IDs de prueba de Google.
