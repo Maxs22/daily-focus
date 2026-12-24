@@ -24,6 +24,30 @@ Future<List<IntervalCue>> pump(WidgetTester tester, IntervalRoutine r) async {
 }
 
 void main() {
+  testWidgets('a routine finished in the background reports on return',
+      (tester) async {
+    var finished = 0;
+    await tester.pumpWidget(MaterialApp(
+      home: IntervalWorkoutScreen(
+        routine: routine(),
+        onCue: (_) {},
+        onFinished: () async => finished++,
+      ),
+    ));
+    await tester.tap(find.byKey(const Key('start-button')));
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+    await tester.pump(const Duration(seconds: 30));
+    expect(finished, 0);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pump();
+    expect(finished, 1);
+    await tester.pumpWidget(const SizedBox());
+  });
+
   testWidgets('reports a finished routine exactly once', (tester) async {
     var finished = 0;
     await tester.pumpWidget(MaterialApp(

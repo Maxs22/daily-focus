@@ -115,6 +115,6 @@ flutter_launcher_icons:
   android: true
   ios: false
   image_path: "assets/images/daily-focus.png"
-  adaptive_icon_foreground: "assets/images/daily-focus.png"
-  adaptive_icon_background: "#1E1E1E"
+  adaptive_icon_foreground: "assets/play-store/adaptive-foreground.png"
+  adaptive_icon_background: "#FFFFFF"
   remove_alpha_ios: true

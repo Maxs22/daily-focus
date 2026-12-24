@@ -7,7 +7,11 @@ import '../models/exercise.dart';
 import '../models/exercise_library.dart';
 import '../models/interval_plan.dart';
 import '../models/interval_routine.dart';
+import '../services/get_storage_routine_store.dart';
 import '../services/interval_engine.dart';
+import '../services/phase_alerts.dart';
+import '../services/routine_repository.dart';
+import '../services/watch_detector.dart';
 import 'widgets/completion_badge.dart';
 import 'widgets/exercise_pose_widget.dart';
 import 'widgets/phase_ring.dart';
@@ -28,11 +32,23 @@ class IntervalWorkoutScreen extends StatefulWidget {
     required this.routine,
     CuePlayer? onCue,
     Future<void> Function()? onFinished,
+    this.alerts,
+    this.settings,
+    this.hasWatch,
   })  : onCue = onCue ?? _playWithSoundService,
         onFinished = onFinished ?? _showCompletionInterstitial;
 
   final IntervalRoutine routine;
   final CuePlayer onCue;
+
+  /// Phase notifications for watches; null uses the local notifications.
+  final PhaseAlertScheduler? alerts;
+
+  /// Where the watch option is remembered; null uses GetStorage.
+  final RoutineStore? settings;
+
+  /// Whether a watch is paired; null asks [WatchDetector].
+  final Future<bool> Function()? hasWatch;
 
   /// Runs once when the routine completes; never while it is in progress.
   final Future<void> Function() onFinished;
@@ -46,9 +62,60 @@ class IntervalWorkoutScreen extends StatefulWidget {
   State<IntervalWorkoutScreen> createState() => _IntervalWorkoutScreenState();
 }
 
-class _IntervalWorkoutScreenState extends State<IntervalWorkoutScreen> {
+class _IntervalWorkoutScreenState extends State<IntervalWorkoutScreen>
+    with WidgetsBindingObserver {
   late final IntervalEngine _engine;
   bool _started = false;
+  bool _finishPending = false;
+
+  static const _watchKey = 'interval_watch_alerts';
+  late final PhaseAlertScheduler _alerts =
+      widget.alerts ?? NotificationPhaseAlerts();
+  late final RoutineStore? _settings = widget.settings ?? _defaultSettings();
+  bool _watch = false;
+  bool _watchPaired = false;
+  bool _wasRunning = false;
+
+  Future<void> _detectWatch() async {
+    final remembered = _settings?.read(_watchKey) == 'true';
+    // Drops alerts left behind if the app was killed mid-workout.
+    if (remembered) _alerts.cancel();
+    final paired = await (widget.hasWatch ?? WatchDetector.hasWatch)();
+    if (!mounted || !paired) return;
+    setState(() {
+      _watchPaired = true;
+      _watch = remembered;
+    });
+    // In case the workout started while the answer was on its way.
+    if (_engine.isRunning) _syncAlerts();
+  }
+
+  static RoutineStore? _defaultSettings() {
+    try {
+      return GetStorageRoutineStore();
+    } catch (_) {
+      return null; // Storage not ready: the option just is not remembered.
+    }
+  }
+
+  void _setWatch(bool value) {
+    setState(() => _watch = value);
+    _settings?.write(_watchKey, '$value');
+  }
+
+  void _syncAlerts() {
+    if (!_watch) return;
+    if (!_engine.isRunning) {
+      _alerts.cancel();
+      return;
+    }
+    _alerts.schedule(buildPhaseAlerts(
+      _engine.segments,
+      _engine.segmentIndex,
+      _engine.remaining,
+      (id) => ExerciseLibrary.byId(id)?.name ?? id,
+    ));
+  }
 
   @override
   void initState() {
@@ -57,22 +124,52 @@ class _IntervalWorkoutScreenState extends State<IntervalWorkoutScreen> {
       IntervalPlan.build(widget.routine),
       onCue: widget.onCue,
     )..addListener(_refresh);
+    _detectWatch();
+    WidgetsBinding.instance.addObserver(this);
   }
 
   bool _finishReported = false;
 
+  void _skip() {
+    _engine.skip();
+    if (!_watch) return;
+    // Skipping past the end must not leave alerts ringing.
+    _engine.isFinished ? _alerts.cancel() : _syncAlerts();
+  }
+
   void _refresh() {
     if (!mounted) return;
     setState(() {});
+    // A natural finish keeps its last alert; only start and pause resync.
+    if (_engine.isRunning != _wasRunning) {
+      _wasRunning = _engine.isRunning;
+      if (!_engine.isFinished) _syncAlerts();
+    }
     if (_engine.isFinished && !_finishReported) {
       _finishReported = true;
-      // An ad problem must never break the completion summary.
-      widget.onFinished().catchError((Object _) {});
+      _reportFinished();
+    }
+  }
+
+  /// Ads cannot show over a locked screen: wait until the user is back.
+  void _reportFinished() {
+    final state = WidgetsBinding.instance.lifecycleState;
+    _finishPending = state != null && state != AppLifecycleState.resumed;
+    // An ad problem must never break the completion summary.
+    if (!_finishPending) widget.onFinished().catchError((Object _) {});
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed && _finishPending) {
+      _reportFinished();
     }
   }
 
   @override
   void dispose() {
+    if (_watch && _inProgress) _alerts.cancel();
+    WidgetsBinding.instance.removeObserver(this);
     _engine.dispose();
     super.dispose();
   }
@@ -187,7 +284,17 @@ class _IntervalWorkoutScreenState extends State<IntervalWorkoutScreen> {
             textAlign: TextAlign.center,
           ),
         ],
-        const SizedBox(height: 32),
+        const SizedBox(height: 16),
+        if (_watchPaired) SwitchListTile(
+          key: const Key('watch-alerts-switch'),
+          title: const Text('Avisar en el reloj'),
+          subtitle: const Text(
+              'Vibra en cada cambio de fase. Activá Daily Focus en las '
+              'notificaciones del reloj y bloqueá el celular.'),
+          value: _watch,
+          onChanged: _setWatch,
+        ),
+        const SizedBox(height: 16),
         AppButton.primary(
           key: const Key('start-button'),
           label: 'Comenzar',
@@ -487,7 +594,7 @@ class _IntervalWorkoutScreenState extends State<IntervalWorkoutScreen> {
                     shape: const CircleBorder(),
                     padding: EdgeInsets.zero,
                   ),
-                  onPressed: _engine.skip,
+                  onPressed: _skip,
                   child: const Icon(Icons.skip_next_rounded,
                       size: 28, semanticLabel: 'Saltar'),
                 ),

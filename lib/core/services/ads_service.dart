@@ -246,7 +246,10 @@ class AdsService with WidgetsBindingObserver {
   InterstitialAd? _interstitial;
   bool _interstitialLoading = false;
 
-  bool get _fullScreenAllowed =>
+  bool get _fullScreenAllowed => !_firstSession && _completionAdAllowed;
+
+  /// The completion ad also shows in the first session.
+  bool get _completionAdAllowed =>
       _supported &&
       defaultTargetPlatform == TargetPlatform.android &&
       !_disposed &&
@@ -258,36 +261,41 @@ class AdsService with WidgetsBindingObserver {
 
   /// Loads an interstitial in the background. Never throws, never blocks.
   Future<void> preloadInterstitial() async {
-    if (!_fullScreenAllowed || _interstitial != null || _interstitialLoading) {
+    if (!_completionAdAllowed || _interstitial != null || _interstitialLoading) {
       return;
     }
     final unitId = AdMobConfig.interstitialIdAndroid;
     if (!AdMobConfig.isValidInterstitialId(unitId)) return;
     _interstitialLoading = true;
     try {
-      if (!await ConsentInformation.instance.canRequestAds()) return;
+      if (!await ConsentInformation.instance.canRequestAds()) {
+        _interstitialLoading = false;
+        return;
+      }
       _initialization ??= MobileAds.instance.initialize();
       await _initialization;
+      // Stays true until a callback: load() returns before the ad arrives.
       await InterstitialAd.load(
         adUnitId: unitId,
         request: const AdRequest(),
         adLoadCallback: InterstitialAdLoadCallback(
           onAdLoaded: (ad) {
+            _interstitialLoading = false;
             if (_disposed) {
               ad.dispose();
             } else {
               _interstitial = ad;
             }
           },
-          onAdFailedToLoad: (error) => _fullScreenLog(
-            'Interstitial load failed: code=${error.code}',
-          ),
+          onAdFailedToLoad: (error) {
+            _interstitialLoading = false;
+            _fullScreenLog('Interstitial load failed: code=${error.code}');
+          },
         ),
       );
     } catch (error) {
-      _fullScreenLog('Interstitial preload failed: $error');
-    } finally {
       _interstitialLoading = false;
+      _fullScreenLog('Interstitial preload failed: $error');
     }
   }
 
@@ -300,12 +308,24 @@ class AdsService with WidgetsBindingObserver {
 
   /// Call once when a routine is completed. Same contract as above.
   Future<void> showCompletionInterstitial() =>
-      _showInterstitial(requireRoutineCount: false);
+      _showCompletion();
+
+  Future<void> _showCompletion() async {
+    // The routine is over either way: give a late ad a few seconds to arrive.
+    await preloadInterstitial();
+    for (var i = 0; i < 20 && _interstitial == null; i++) {
+      if (!_interstitialLoading) break;
+      await Future<void>.delayed(const Duration(milliseconds: 250));
+    }
+    await _showInterstitial(requireRoutineCount: false);
+  }
 
   Future<void> _showInterstitial({required bool requireRoutineCount}) async {
     try {
       final ad = _interstitial;
-      final allowed = _fullScreenAllowed &&
+      final allowed = (requireRoutineCount
+              ? _fullScreenAllowed
+              : _completionAdAllowed) &&
           _cap.shouldShow(
             isFirstSession: _firstSession,
             adsEnabled: _storage.adsEnabled,
