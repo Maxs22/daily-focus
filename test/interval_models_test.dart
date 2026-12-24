@@ -1,12 +1,30 @@
+import 'package:daily_focus/modules/interval/models/exercise.dart';
 import 'package:daily_focus/modules/interval/models/exercise_library.dart';
 import 'package:daily_focus/modules/interval/models/interval_routine.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   group('ExerciseLibrary', () {
-    test('has 15 to 20 exercises with unique ids and visible text', () {
+    test('every section has the variants of its family', () {
+      const minimums = {
+        ExerciseSection.squats: 9,
+        ExerciseSection.pushups: 10,
+        ExerciseSection.crab: 6,
+        ExerciseSection.palof: 8,
+        ExerciseSection.legs: 2,
+        ExerciseSection.core: 5,
+        ExerciseSection.cardio: 7,
+      };
+      for (final section in ExerciseSection.values) {
+        expect(ExerciseLibrary.inSection(section).length,
+            greaterThanOrEqualTo(minimums[section]!),
+            reason: section.name);
+      }
+    });
+
+    test('has unique ids, unique names and visible text', () {
       final all = ExerciseLibrary.all;
-      expect(all.length, inInclusiveRange(15, 20));
+      expect(all.map((e) => e.name).toSet().length, all.length);
       expect(all.map((e) => e.id).toSet().length, all.length);
       for (final e in all) {
         expect(e.name.trim(), isNotEmpty);

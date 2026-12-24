@@ -1,4 +1,5 @@
 import 'package:daily_focus/core/widgets/app_button.dart';
+import 'package:daily_focus/modules/interval/models/exercise_library.dart';
 import 'package:daily_focus/modules/interval/models/interval_presets.dart';
 import 'package:daily_focus/modules/interval/models/interval_routine.dart';
 import 'package:daily_focus/modules/interval/services/routine_repository.dart';
@@ -22,6 +23,20 @@ Future<RoutineRepository> openHome(WidgetTester tester) async {
 
 Future<void> tapTile(WidgetTester tester, String key) async {
   final tile = find.byKey(Key(key));
+  if (tile.evaluate().isEmpty) {
+    final section = ExerciseLibrary.byId(key.substring(5))!.section;
+    final header = find.byKey(Key('section-${section.name}'));
+    await tester.scrollUntilVisible(
+      header,
+      150,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
+    if (tile.evaluate().isEmpty) {
+      await tester.tap(header);
+      await tester.pump();
+    }
+  }
   await tester.scrollUntilVisible(tile, 150,
       scrollable: find.byType(Scrollable).first);
   await tester.pumpAndSettle();

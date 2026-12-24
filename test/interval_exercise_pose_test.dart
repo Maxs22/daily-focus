@@ -70,7 +70,15 @@ void main() {
   });
 
   test('equipment exercises draw their equipment', () {
-    for (final id in ['rope_waves', 'step_jumps', 'tricep_dips']) {
+    for (final id in [
+      'rope_waves',
+      'step_jumps',
+      'tricep_dips',
+      'palof_press',
+      'goblet_squat',
+      'bulgarian_squat',
+      'incline_pushup',
+    ]) {
       expect(exercisePropFor(id), isNotNull, reason: id);
     }
     expect(exercisePropFor('squat'), isNull);

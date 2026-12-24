@@ -1,3 +1,4 @@
+import 'package:daily_focus/modules/interval/models/exercise_library.dart';
 import 'package:daily_focus/modules/interval/models/interval_routine.dart';
 import 'package:daily_focus/modules/interval/views/routine_builder_screen.dart';
 import 'package:flutter/material.dart';
@@ -12,6 +13,20 @@ Future<void> open(WidgetTester tester) async {
 
 Future<void> tapTile(WidgetTester tester, String key) async {
   final tile = find.byKey(Key(key));
+  if (tile.evaluate().isEmpty) {
+    final section = ExerciseLibrary.byId(key.substring(5))!.section;
+    final header = find.byKey(Key('section-${section.name}'));
+    await tester.scrollUntilVisible(
+      header,
+      150,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
+    if (tile.evaluate().isEmpty) {
+      await tester.tap(header);
+      await tester.pump();
+    }
+  }
   await tester.scrollUntilVisible(
     tile,
     150,
@@ -30,15 +45,27 @@ void main() {
     final before = tester.getSize(tile);
     expect(before.height, greaterThanOrEqualTo(56));
     final neighbor = tester.getTopLeft(
-      find.byKey(const Key('chip-jumping_jacks')),
+      find.byKey(const Key('chip-jump_squat')),
     );
     await tester.tap(tile);
     await tester.pump();
     expect(tester.getSize(tile), before);
     expect(
-      tester.getTopLeft(find.byKey(const Key('chip-jumping_jacks'))),
+      tester.getTopLeft(find.byKey(const Key('chip-jump_squat'))),
       neighbor,
     );
+  });
+
+  testWidgets('sections start collapsed except squats and open on tap', (
+    tester,
+  ) async {
+    await open(tester);
+    expect(find.byKey(const Key('chip-squat')), findsOneWidget);
+    expect(find.byKey(const Key('chip-palof_press')), findsNothing);
+    await tapTile(tester, 'chip-palof_press');
+    await tester.pump();
+    expect(find.byKey(const Key('order-palof_press')), findsOneWidget);
+    expect(find.text('1 elegido'), findsOneWidget);
   });
 
   testWidgets('selected tiles show their order in the routine', (tester) async {

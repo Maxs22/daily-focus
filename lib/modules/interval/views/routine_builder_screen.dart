@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/widgets/app_button.dart';
+import '../models/exercise.dart';
 import '../models/exercise_library.dart';
 import '../models/interval_routine.dart';
 import 'widgets/exercise_pose_widget.dart';
@@ -24,6 +25,7 @@ class _RoutineBuilderScreenState extends State<RoutineBuilderScreen> {
   late int _rounds;
   late int _prep;
   late bool _show;
+  late final Set<ExerciseSection> _open;
 
   @override
   void initState() {
@@ -36,6 +38,11 @@ class _RoutineBuilderScreenState extends State<RoutineBuilderScreen> {
     _rounds = r?.rounds ?? 8;
     _prep = r?.prepSeconds ?? 5;
     _show = r?.showExercises ?? true;
+    _open = {
+      ExerciseSection.values.first,
+      for (final id in _selected)
+        if (ExerciseLibrary.byId(id) case final e?) e.section,
+    };
   }
 
   @override
@@ -122,6 +129,55 @@ class _RoutineBuilderScreenState extends State<RoutineBuilderScreen> {
         border: Border.all(color: theme.colorScheme.outlineVariant),
       );
 
+  Widget _section(ExerciseSection section) {
+    final theme = Theme.of(context);
+    final exercises = ExerciseLibrary.inSection(section);
+    final open = _open.contains(section);
+    final chosen = exercises.where((e) => _selected.contains(e.id)).length;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ListTile(
+          key: Key('section-${section.name}'),
+          contentPadding: const EdgeInsets.symmetric(horizontal: 4),
+          title: Text(section.label, style: theme.textTheme.titleSmall),
+          // In the trailing slot so selecting never changes the header height.
+          trailing: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (chosen > 0) Text(chosen == 1 ? '1 elegido' : '$chosen elegidos'),
+              const SizedBox(width: 8),
+              Icon(open ? Icons.expand_less : Icons.expand_more),
+            ],
+          ),
+          onTap: () => setState(() {
+            if (!_open.remove(section)) _open.add(section);
+          }),
+        ),
+        if (open)
+          GridView.count(
+            crossAxisCount: 2,
+            shrinkWrap: true,
+            padding: const EdgeInsets.only(bottom: 8),
+            physics: const NeverScrollableScrollPhysics(),
+            mainAxisSpacing: 10,
+            crossAxisSpacing: 10,
+            childAspectRatio: 2.4,
+            children: [
+              for (final e in exercises)
+                _ExerciseTile(
+                  key: Key('chip-${e.id}'),
+                  id: e.id,
+                  name: e.name,
+                  order: _selected.indexOf(e.id) + 1,
+                  onTap: () => _toggle(e.id),
+                ),
+            ],
+          ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -184,24 +240,7 @@ class _RoutineBuilderScreenState extends State<RoutineBuilderScreen> {
                 style: theme.textTheme.bodySmall
                     ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
             const SizedBox(height: 12),
-            GridView.count(
-              crossAxisCount: 2,
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              mainAxisSpacing: 10,
-              crossAxisSpacing: 10,
-              childAspectRatio: 2.4,
-              children: [
-                for (final e in ExerciseLibrary.all)
-                  _ExerciseTile(
-                    key: Key('chip-${e.id}'),
-                    id: e.id,
-                    name: e.name,
-                    order: _selected.indexOf(e.id) + 1,
-                    onTap: () => _toggle(e.id),
-                  ),
-              ],
-            ),
+            for (final section in ExerciseSection.values) _section(section),
           ],
         ],
       ),
