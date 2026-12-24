@@ -1,13 +1,20 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart' show visibleForTesting;
+
 import '../models/interval_plan.dart';
 
 /// Runs a list of [IntervalSegment]s with a one-second ticker and reports
 /// sound cues. UI-agnostic: observe it with [addListener].
 class IntervalEngine {
-  IntervalEngine(this.segments, {required this.onCue})
+  IntervalEngine(this.segments, {required this.onCue, DateTime Function()? now})
       : assert(segments.isNotEmpty),
+        _now = now ?? DateTime.now,
         _remaining = segments.first.seconds;
+
+  final DateTime Function() _now;
+  late DateTime _lastTick;
+  bool _muted = false;
 
   final List<IntervalSegment> segments;
   final void Function(IntervalCue cue) onCue;
@@ -55,8 +62,13 @@ class IntervalEngine {
     if (_timer != null || _finished || _disposed) return;
     _trackRound();
     _cue();
-    _timer = Timer.periodic(const Duration(seconds: 1), (_) => _tick());
+    _run();
     _notify();
+  }
+
+  void _run() {
+    _lastTick = _now();
+    _timer = Timer.periodic(const Duration(seconds: 1), (_) => tick());
   }
 
   void pause() {
@@ -68,7 +80,7 @@ class IntervalEngine {
   /// Continues after [pause] without replaying the current cue.
   void resume() {
     if (_timer != null || _finished || _disposed) return;
-    _timer = Timer.periodic(const Duration(seconds: 1), (_) => _tick());
+    _run();
     _notify();
   }
 
@@ -79,17 +91,30 @@ class IntervalEngine {
     _notify();
   }
 
-  void _tick() {
-    _remaining--;
-    _elapsed++;
-    _cue();
-    if (_remaining <= 0) _advance();
+  /// One timer step. Android can stall the timer with the screen off, so it
+  /// consumes every second of wall clock since the previous step.
+  @visibleForTesting
+  void tick() {
+    final now = _now();
+    final late = (now.difference(_lastTick).inMilliseconds / 1000).round();
+    _lastTick = now;
+    final steps = late > 1 ? late : 1;
+    for (var i = 0; i < steps && !_finished; i++) {
+      // Cues of seconds that already went by stay silent.
+      _muted = i < steps - 1;
+      _remaining--;
+      _elapsed++;
+      _cue();
+      if (_remaining <= 0) _advance();
+    }
+    _muted = false;
     _notify();
   }
 
   void _cue() {
     final cue = IntervalPlan.cueAt(segments, _index, _remaining);
     if (cue == null) return;
+    if (_muted && cue != IntervalCue.finished) return;
     if (cue == IntervalCue.finished) {
       if (_finishedCueSent) return;
       _finishedCueSent = true;

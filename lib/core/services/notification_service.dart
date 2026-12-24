@@ -15,7 +15,7 @@ class NotificationService {
 
   Future<void> init() async {
     const AndroidInitializationSettings androidSettings = AndroidInitializationSettings(
-      '@mipmap/ic_launcher',
+      'ic_stat_focus',
       // Configuración para despertar el dispositivo
     );
     
@@ -85,7 +85,7 @@ class NotificationService {
       channelDescription: 'Notificaciones de timer en segundo plano',
       importance: Importance.max,
       priority: Priority.max,
-      icon: '@mipmap/ic_launcher',
+      icon: 'ic_stat_focus',
       playSound: true,
       enableVibration: true,
       fullScreenIntent: true, // Despertar pantalla
@@ -124,7 +124,7 @@ class NotificationService {
       channelDescription: 'Notificaciones para completar sesiones Pomodoro',
       importance: Importance.high,
       priority: Priority.high,
-      icon: '@mipmap/ic_launcher',
+      icon: 'ic_stat_focus',
       playSound: true,
       enableVibration: true,
     );
@@ -158,7 +158,7 @@ class NotificationService {
       channelDescription: 'Notificaciones para completar descansos',
       importance: Importance.high,
       priority: Priority.high,
-      icon: '@mipmap/ic_launcher',
+      icon: 'ic_stat_focus',
     );
 
     const DarwinNotificationDetails iosDetails = DarwinNotificationDetails(
@@ -190,7 +190,7 @@ class NotificationService {
       channelDescription: 'Notificaciones para metas diarias',
       importance: Importance.high,
       priority: Priority.high,
-      icon: '@mipmap/ic_launcher',
+      icon: 'ic_stat_focus',
     );
 
     const DarwinNotificationDetails iosDetails = DarwinNotificationDetails(
@@ -222,7 +222,7 @@ class NotificationService {
       channelDescription: 'Recordatorios de descanso',
       importance: Importance.high,
       priority: Priority.high,
-      icon: '@mipmap/ic_launcher',
+      icon: 'ic_stat_focus',
     );
 
     const DarwinNotificationDetails iosDetails = DarwinNotificationDetails(

@@ -3,20 +3,18 @@ import 'package:daily_focus/core/services/interstitial_frequency_cap.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  test('completion only needs the time gap, not the routine count', () {
-    var now = DateTime(2026);
-    final cap = InterstitialFrequencyCap(clock: () => now);
-    bool ask() => cap.shouldShow(
-          isFirstSession: false,
-          adsEnabled: true,
-          consentReady: true,
+  test('a completed routine always shows, unless ads or consent are off', () {
+    final cap = InterstitialFrequencyCap(clock: () => DateTime(2026));
+    bool ask({bool ads = true, bool consent = true}) => cap.shouldShow(
+          isFirstSession: true,
+          adsEnabled: ads,
+          consentReady: consent,
           requireRoutineCount: false,
         );
-    expect(ask(), isTrue);
     cap.markShown();
-    expect(ask(), isFalse);
-    now = now.add(const Duration(minutes: 3));
     expect(ask(), isTrue);
+    expect(ask(ads: false), isFalse);
+    expect(ask(consent: false), isFalse);
   });
 
   late DateTime now;

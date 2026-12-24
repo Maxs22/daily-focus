@@ -62,11 +62,6 @@ class PomodoroHomeScreen extends StatelessWidget {
                       
                       const SizedBox(height: verticalSpacing),
                       
-                      // Progreso hacia meta diaria
-                      PomodoroProgressWidget(),
-                      
-                      const SizedBox(height: verticalSpacing),
-                      
                       // Timer principal
                       PomodoroTimerWidget(),
                       
@@ -74,6 +69,11 @@ class PomodoroHomeScreen extends StatelessWidget {
                       
                       // Controles del timer
                       PomodoroControlsWidget(),
+                      
+                      const SizedBox(height: verticalSpacing),
+                      
+                      // Below the controls so Start and Reset fit on screen.
+                      PomodoroProgressWidget(),
                       
                       const SizedBox(height: verticalSpacing),
                       
