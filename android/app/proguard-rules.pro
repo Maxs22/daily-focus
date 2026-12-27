@@ -74,3 +74,11 @@
 # If you keep the line number information, uncomment this to
 # hide the original source file name.
 -renamesourcefileattribute SourceFile
+
+# Room creates its *_Impl databases by reflection. WorkManager (pulled in by the
+# ads SDK) opens one at app start, so losing the constructor crashes on launch.
+-keep class * extends androidx.room.RoomDatabase { <init>(); }
+
+# Scheduled notifications are read back with Gson generics (R8 full mode).
+-keep,allowobfuscation,allowshrinking class com.google.gson.reflect.TypeToken
+-keep,allowobfuscation,allowshrinking class * extends com.google.gson.reflect.TypeToken

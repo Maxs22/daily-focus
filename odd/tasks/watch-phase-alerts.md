@@ -16,3 +16,4 @@ Branch: feature/watch-phase-alerts (from develop). Target user device: Samsung G
 - S4: Start/Reset hidden behind the bottom bar on the A56 (user: continue, 2026-12-24). Daily goal card moved below the timer controls.
 - S5: "cuando termina la rutina tiene que salir si o si el banner por mas que la pantlla este apagada cuando vuelve tiene que salir". Completion interstitial skips the gap and first-session rules, waits for resume and up to 5 s for the load. Ads disabled or no consent still block it.
 - 2026-12-24: on the A12, after a full routine with the screen off, the user reported the ad on unlock.
+- 2026-12-26: 2.0.0+15 crashed on launch (R8 removed the WorkDatabase constructor). Fixed with a keep rule, verified with a side-by-side release APK on the A12. Always launch a release build before publishing.
